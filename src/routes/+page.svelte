@@ -1,7 +1,38 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+
+	type Article = {
+		slug: string;
+		title: string;
+    date: string;
+    excerpt?: string;
+  };
+
+	let articles: Article[] = [];
+  let loading = true;
+
+  onMount(async () => {
+    try {
+      const res = await fetch("/api/articles?limit=5");
+      if (res.ok) {
+        articles = await res.json();
+      }
+    } catch {
+      // ignore
+    } finally {
+      loading = false;
+    }
+  });
+</script>
+
 <div class="hero">
   <h1 class="sr-only">Homelab</h1>
 
-  <img src="frog.svg" width="400" alt="Frog avatar representing the Homelab" />
+  <img
+    src="frog_with_frens.svg"
+    width="400"
+    alt="Frog avatar representing the Homelab"
+  />
 
   <h1>Welcome to the pond</h1>
 
@@ -15,6 +46,29 @@
   </p>
 </div>
 
+<section class="feed" aria-label="Latest articles">
+  <h2>Latest articles</h2>
+  {#if loading}
+    <p>Loading latest articles…</p>
+  {:else if articles.length === 0}
+    <p>No articles yet. Check back soon.</p>
+  {:else}
+    <ul>
+      {#each articles as a}
+        <li>
+          <a href={`/articles/${a.slug}`}>{a.title}</a>
+          {#if a.date}
+            <span class="date">{new Date(a.date).toLocaleDateString()}</span>
+          {/if}
+          {#if a.excerpt}
+            <p class="excerpt">{a.excerpt}</p>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
+
 <style>
   .hero {
     text-align: center;
@@ -26,25 +80,6 @@
     margin: 0.5rem auto 0;
     line-height: 1.6;
     opacity: 0.85;
-  }
-
-  .hero-illustration {
-    display: flex;
-    justify-content: center;
-    margin: 2.5rem auto 1.5rem;
-    padding: 1.5rem;
-    border-radius: 24px;
-    background: radial-gradient(
-      circle at top,
-      rgba(79, 209, 197, 0.15),
-      transparent 65%
-    );
-    max-width: 520px;
-  }
-
-  .hero-illustration img {
-    width: 100%;
-    height: auto;
   }
 
   /* Accessible-only h1 */
