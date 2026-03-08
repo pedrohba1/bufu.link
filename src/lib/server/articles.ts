@@ -59,10 +59,10 @@ export const getArticles = (limit?: number): ArticleSummary[] => {
 	return sorted;
 };
 
-export const getArticle = (slug: string): (ArticleSummary & { html: string }) | null => {
+export const getArticle = async (slug: string): Promise<(ArticleSummary & { html: string }) | null> => {
 	const record = articleRecords.find((entry) => entry.slug === slug);
 	if (!record) return null;
-	const rendered = render(record.module.default, {});
+	const rendered = await render(record.module.default, {});
 	return {
 		slug: record.slug,
 		title: record.title,
