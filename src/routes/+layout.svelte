@@ -81,7 +81,7 @@
     --bg-card: #fffdfa;
     --text-paper: #32302F;
     --text: var(--text-paper);
-    --link: #80AA9E;
+    --link: #B94C07;
     --text-muted: rgba(28, 23, 12, 0.75);
     --shadow: rgba(0, 0, 0, 0.1);
     --shadow-hover: rgba(0, 0, 0, 0.18);
@@ -106,7 +106,7 @@
 
   :global(body a) {
     color: var(--link);
-    text-decoration: none;
+    text-decoration: underline;
     transition: color 0.15s ease;
   }
 

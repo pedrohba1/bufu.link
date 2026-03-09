@@ -123,7 +123,7 @@
 
   .feed li a {
     font-size: 1.35rem;
-    color: #80AA9E;
+    color: var(--link);
     font-weight: 600;
     letter-spacing: 0.01em;
   }
