@@ -1,3 +1,9 @@
+---
+title: "In Favor of Self Domain on the Internet"
+slug: "in-favor-of-self-domain-on-internet"
+date: "2024-03-08"
+---
+
 > In this blogpost, I talk about the right way the internet should be used. Yes, everybody and their mom, literally, is using it wrong, and I know the right way ([IT IS MY WAY OR THE HIGHWAY](https://www.youtube.com/watch?v=Dn8vzTsnPps&list=RDDn8vzTsnPps&start_radio=1)). Also, how to go back to the right way, and maybe why we can't go back.
 
 There were 2 main eras that now somewhat well defined: web 1.0 and web 2.0. The first starting from 1990 and ending in 2004, where web 2.0 started gaining traction.
