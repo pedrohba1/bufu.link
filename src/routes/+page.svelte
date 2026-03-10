@@ -2,13 +2,8 @@
   import LatestArticles from "$lib/LatestArticles.svelte";
 </script>
 
-<main
-  class="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-10 sm:px-8 lg:px-10"
->
-  <section
-    class="flex flex-col items-center pb-16 pt-6 text-center dark:border-white/10"
-    aria-labelledby="pond-label"
-  >
+<div class="mx-auto w-full max-w-4xl px-6 py-12 sm:px-8 lg:px-10">
+  <section class="text-center mb-24" aria-labelledby="pond-label">
     <h1 id="pond-label" class="sr-only">Homelab</h1>
 
     <img
@@ -16,33 +11,28 @@
       width="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
-      class="mb-6 h-auto w-full max-w-[400px]"
+      class="mx-auto mb-10 h-auto w-full max-w-[400px]"
     />
 
-    <div class="flex w-full flex-col items-center gap-1 text-center">
-      <h1 class="text-4xl leading-tight">
-        <span class="fancy">The Pond</span>
-      </h1>
-    </div>
+    <h1 class="text-4xl sm:text-5xl leading-tight">
+      <span class="fancy">The Pond</span>
+    </h1>
+
+    <p class="mt-3 text-base opacity-80">Welcome.</p>
   </section>
 
-  <div aria-label="Introductory note" class="py-14 mb-5">
-    <div
-      class="mx-auto flex w-full max-w-[35rem] flex-col space-around text-center"
-    >
-      <p class="text-base">Welcome.</p>
-      <p class="text-left leading-8 opacity-85">
-        This is my own plot of internet land where I cover everything from open
-        source software, music, and computer science wizardry to self-hosting
-        experiments and whatever else I feel like tinkering with at the time.
-      </p>
-    </div>
-  </div>
+  <section class="mx-auto max-w-[35rem] mb-24" aria-label="Introductory note">
+    <p class="text-base leading-8 opacity-85">
+      This is my own plot of internet land where I cover everything from open
+      source software, music, and computer science wizardry to self-hosting
+      experiments and whatever else I feel like tinkering with at the time.
+    </p>
+  </section>
 
-  <div class="my-14">
+  <section class="mx-auto mt-24 mb-24 max-w-[35rem]">
     <LatestArticles />
-  </div>
-</main>
+  </section>
+</div>
 
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap");

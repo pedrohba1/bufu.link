@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import "../app.css";
+  import ArticleFooter from "$lib/ArticleFooter.svelte";
 
   type Theme = "dark" | "light";
 
@@ -78,6 +79,8 @@
 <!--   </button> -->
 <!-- </div> -->
 <slot />
+<hr class="footer-divider" aria-hidden="true" />
+<ArticleFooter />
 
 <style>
   :global(:root) {
@@ -113,67 +116,10 @@
     transition: color 0.15s ease;
   }
 
-  /* Layout helper */
-  .layout-root {
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: max(2rem, 4vw) 1.25rem;
-    box-sizing: border-box;
-    text-align: left;
-  }
-
-  .layout-root > * {
-    width: min(100%, 1100px);
-  }
-
-  .theme-toggle {
-    position: fixed;
-    top: 12px;
-    right: 12px;
-    z-index: 999;
-  }
-
-  .theme-btn {
-    background: var(--bg-card);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 999px;
-    padding: 0.5rem 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      transform 0.12s ease,
-      box-shadow 0.12s ease;
-  }
-
-  .theme-btn:hover {
-    transform: translateY(-1px);
-  }
-
-  :global(body[data-theme="light"]) {
-    --bg: #fefbf0;
-    --bg-card: #ffffff;
-    --text: #1e150b;
-    --text-muted: rgba(30, 21, 11, 0.72);
-    --shadow: rgba(0, 0, 0, 0.08);
-    --shadow-hover: rgba(0, 0, 0, 0.15);
-  }
-
-  :global(body[data-theme="dark"]) {
-    --bg: #080605;
-    --bg-card: #12100c;
-    --text: #f5f4f0;
-    --text-muted: rgba(245, 244, 240, 0.75);
-    --shadow: rgba(0, 0, 0, 0.65);
-    --shadow-hover: rgba(0, 0, 0, 0.85);
-  }
-
-  :global(body[data-theme="dark"] svg),
-  :global(body[data-theme="dark"] img[src$=".svg"]) {
-    filter: invert(1);
+  .footer-divider {
+    width: min(720px, 100%);
+    margin: 3rem auto 0;
+    border: 0;
+    border-top: 1px solid rgba(28, 23, 12, 0.15);
   }
 </style>
