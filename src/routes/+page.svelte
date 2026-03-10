@@ -13,6 +13,7 @@
     <img
       src="frog_with_frens.svg"
       width="400"
+      height="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
       class="mx-auto mb-10 h-auto w-full max-w-[400px]"
