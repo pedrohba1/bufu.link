@@ -6,7 +6,7 @@
   class="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-10 sm:px-8 lg:px-10"
 >
   <section
-    class="flex flex-col items-center border-b border-black/10 pb-16 pt-6 text-center dark:border-white/10"
+    class="flex flex-col items-center pb-16 pt-6 text-center dark:border-white/10"
     aria-labelledby="pond-label"
   >
     <h1 id="pond-label" class="sr-only">Homelab</h1>
@@ -19,40 +19,35 @@
       class="mb-6 h-auto w-full max-w-[400px]"
     />
 
-    <h1 class="mb-3 text-4xl leading-none sm:text-5xl">
-      <span class="fancy">The Pond</span>
-    </h1>
-
-    <p class="max-w-xl text-base leading-7 opacity-80 sm:text-lg">Welcome!</p>
+    <div class="flex w-full flex-col items-center gap-1 text-center">
+      <h1 class="text-4xl leading-tight">
+        <span class="fancy">The Pond</span>
+      </h1>
+    </div>
   </section>
 
-  <section
-    aria-label="Introductory note"
-    class="border-b border-black/10 py-14 dark:border-white/10"
-  >
-    <div class="mx-auto max-w-2xl space-y-6 text-center sm:text-left">
-      <p class="text-lg leading-8">This is my own piece of internet land.</p>
-
-      <p class="text-base leading-8 opacity-85 sm:text-lg">
-        I cover many topics of interest in this website, in no particular order.
-        Such as: open source software, music, computer science wizardry, actual
-        wizardry, self-hosting experiments, and whatever else I feel like
-        tinkering with at the time.
+  <section aria-label="Introductory note" class="py-14 mb-5">
+    <div
+      class="mx-auto flex w-full max-w-[35rem] flex-col items-center gap-6 text-center"
+    >
+      <p class="text-base leading-6">Welcome.</p>
+      <p class="text-base leading-8 opacity-85">
+        This is my own plot of internet land where I cover everything from open
+        source software, music, and computer science wizardry to self-hosting
+        experiments and whatever else I feel like tinkering with at the time.
       </p>
     </div>
   </section>
 
-  <section class="py-14">
+  <div class="my-14">
     <LatestArticles />
-  </section>
+  </div>
 </main>
 
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap");
 
   .fancy {
-    font-family: "Times New Roman", "Cinzel Decorative", "Cinzel",
-      "Cormorant Garamond", serif;
     font-weight: 700;
     display: inline-block;
   }
