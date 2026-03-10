@@ -99,15 +99,10 @@
     margin: 0;
     padding: 0;
     font-family:
-      "Noto Serif",
-      Georgia,
+      "Georgia",
       "Times New Roman",
-      serif,
-      system-ui,
-      -apple-system,
-      "Inter",
-      Roboto,
-      sans-serif;
+      "Palatino",
+      serif;
     background: var(--bg);
     color: var(--text);
   }

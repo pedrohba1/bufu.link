@@ -1,3 +1,7 @@
+<script lang="ts" context="module">
+  export const prerender = true;
+</script>
+
 <script lang="ts">
   import LatestArticles from "$lib/LatestArticles.svelte";
 </script>
@@ -35,11 +39,11 @@
 </div>
 
 <style>
-  @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap");
-
   .fancy {
+    font-family: "Georgia", "Times New Roman", serif;
     font-weight: 700;
     display: inline-block;
+    letter-spacing: 0.02em;
   }
 
   .sr-only {
