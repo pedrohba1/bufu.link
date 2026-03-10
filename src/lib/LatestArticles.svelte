@@ -45,7 +45,7 @@
   {:else if articles.length === 0}
     <p class="mt-4">No articles yet. Check back soon.</p>
   {:else}
-    <ul class="mt-6 p-0 w-full list-none p-0">
+      <ul class="mt-6 w-full list-none p-0 pl-0 latest-articles__list">
       {#each articles as article}
         <li
           class="border-t border-black/10 py-5 dark:border-white/10 first:border-t-0"
@@ -73,5 +73,11 @@
         </li>
       {/each}
     </ul>
-  {/if}
+{/if}
 </div>
+
+<style>
+  .latest-articles__list {
+    padding-inline-start: 0;
+  }
+</style>
