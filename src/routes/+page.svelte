@@ -1,31 +1,8 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-
-  type Article = {
-    slug: string;
-    title: string;
-    date: string;
-    excerpt?: string;
-  };
-
-  let articles: Article[] = [];
-  let loading = true;
-
-  onMount(async () => {
-    try {
-      const res = await fetch("/api/articles?limit=5");
-      if (res.ok) {
-        articles = await res.json();
-      }
-    } catch {
-      // ignore
-    } finally {
-      loading = false;
-    }
-  });
+  import LatestArticles from "$lib/LatestArticles.svelte";
 </script>
 
-<main class="page-layout">
+<main class="">
   <section class="hero-visual" aria-labelledby="pond-label">
     <h1 id="pond-label" class="sr-only">Homelab</h1>
 
@@ -42,7 +19,7 @@
     <p>Welcome!</p>
   </section>
 
-  <section class="hero-copy" aria-label="Introductory note">
+  <section aria-label="Introductory note">
     <p>This is my own piece of internet land.</p>
 
     <p class="auto">
@@ -53,33 +30,7 @@
     </p>
   </section>
 
-  <section class="feed" aria-label="Latest articles">
-    <h2>Latest articles</h2>
-    {#if loading}
-      <p>Loading latest articles…</p>
-    {:else if articles.length === 0}
-      <p>No articles yet. Check back soon.</p>
-    {:else}
-      <ul>
-        {#each articles as a}
-          <li>
-            <a href={`/articles/${a.slug}`}>{a.title}</a>
-            {#if a.date}
-              <span class="date">
-                {new Date(a.date).toLocaleDateString(undefined, {
-                  month: "long",
-                  year: "numeric",
-                })}
-              </span>
-            {/if}
-            {#if a.excerpt}
-              <p class="excerpt">{a.excerpt}</p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </section>
+  <LatestArticles />
 </main>
 
 <style>
@@ -145,88 +96,9 @@
     opacity: 0.85;
   }
 
-  /* Feed styles */
-
-  .feed {
-    color: inherit;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    overflow-y: auto;
-    gap: 1.25rem;
-  }
-
-  .feed h2 {
-    font-size: clamp(1.6rem, 2vw, 2rem);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    margin: 0;
-    width: min(720px, 100%);
-  }
-
-  .feed ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    width: min(720px, 100%);
-  }
-
-  .feed li {
-    padding: 1.25rem 0;
-    border-top: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  .feed li:last-child {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  }
-
-  .feed li a {
-    display: inline-block;
-    font-size: 1.1rem;
-    line-height: 1.4;
-    font-weight: 500;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .feed li a:hover {
-    text-decoration: underline;
-  }
-
-  .feed .date {
-    display: block;
-    margin-top: 0.2rem;
-    font-size: 0.9rem;
-    font-style: italic;
-    font-weight: 600;
-    opacity: 0.9;
-  }
-
-  .feed .excerpt {
-    margin: 0.6rem 0 0;
-    font-size: 0.98rem;
-    line-height: 1.65;
-    opacity: 0.82;
-    max-width: 60ch;
-  }
-
   @media (max-width: 480px) {
     .page-layout > section {
       padding: 2rem 1rem;
-    }
-
-    .feed li {
-      padding: 1rem 0;
-    }
-
-    .feed li a {
-      font-size: 1rem;
-    }
-
-    .feed .excerpt {
-      font-size: 0.95rem;
     }
   }
 
