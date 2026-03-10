@@ -1,14 +1,14 @@
 <script lang="ts">
   import { onMount } from "svelte";
 
-	type Article = {
-		slug: string;
-		title: string;
+  type Article = {
+    slug: string;
+    title: string;
     date: string;
     excerpt?: string;
   };
 
-	let articles: Article[] = [];
+  let articles: Article[] = [];
   let loading = true;
 
   onMount(async () => {
@@ -25,133 +25,211 @@
   });
 </script>
 
-<div class="hero">
-  <h1 class="sr-only">Homelab</h1>
+<main class="page-layout">
+  <section class="hero-visual" aria-labelledby="pond-label">
+    <h1 id="pond-label" class="sr-only">Homelab</h1>
 
-  <img
-    src="frog_with_frens.svg"
-    width="400"
-    alt="Frog avatar representing the Homelab"
-  />
+    <img
+      src="frog_with_frens.svg"
+      width="400"
+      fetchpriority="high"
+      alt="Frog avatar representing the Homelab"
+    />
 
-  <h1>Welcome to the pond</h1>
+    <h1>
+      <span class="fancy"> The Pond</span>
+    </h1>
+    <p>Welcome!</p>
+  </section>
 
-  <p>This is my own piece of internet land.</p>
+  <section class="hero-copy" aria-label="Introductory note">
+    <p>This is my own piece of internet land.</p>
 
-  <p class="auto">
-    I cover many topics of interest in this website, in no particular order.
-    Such as: open source software, music, computer science wizardry, actual
-    wizardry, self-hosting experiments, and whatever else I feel like tinkering
-    with at the time.
-  </p>
-</div>
+    <p class="auto">
+      I cover many topics of interest in this website, in no particular order.
+      Such as: open source software, music, computer science wizardry, actual
+      wizardry, self-hosting experiments, and whatever else I feel like
+      tinkering with at the time.
+    </p>
+  </section>
 
-<section class="feed" aria-label="Latest articles">
-  <h2>Latest articles</h2>
-  {#if loading}
-    <p>Loading latest articles…</p>
-  {:else if articles.length === 0}
-    <p>No articles yet. Check back soon.</p>
-  {:else}
-    <ul>
-      {#each articles as a}
-        <li>
-          <a href={`/articles/${a.slug}`}>{a.title}</a>
-          {#if a.date}
-            <span class="date">{new Date(a.date).toLocaleDateString()}</span>
-          {/if}
-          {#if a.excerpt}
-            <p class="excerpt">{a.excerpt}</p>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  {/if}
-</section>
+  <section class="feed" aria-label="Latest articles">
+    <h2>Latest articles</h2>
+    {#if loading}
+      <p>Loading latest articles…</p>
+    {:else if articles.length === 0}
+      <p>No articles yet. Check back soon.</p>
+    {:else}
+      <ul>
+        {#each articles as a}
+          <li>
+            <a href={`/articles/${a.slug}`}>{a.title}</a>
+            {#if a.date}
+              <span class="date">
+                {new Date(a.date).toLocaleDateString(undefined, {
+                  month: "long",
+                  year: "numeric",
+                })}
+              </span>
+            {/if}
+            {#if a.excerpt}
+              <p class="excerpt">{a.excerpt}</p>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
+</main>
 
 <style>
-  .hero {
-    text-align: center;
-    padding: 4rem 1rem 3rem;
+  @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap");
+
+  .page-layout {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
   }
-  .hero p {
+
+  .page-layout > section {
+    flex: 1 1 0;
+    padding: clamp(2.5rem, 3.5vw, 4rem) 1rem;
+    min-height: 0;
+  }
+
+  .hero-visual {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .hero-visual h1 {
+    font-size: clamp(2.3rem, 3vw, 3.9rem);
+    margin: 1rem 0 0.5rem;
+    line-height: 1.1;
+  }
+
+  .hero-visual h1 .fancy {
+    font-family: "Times New Roman", "Cinzel Decorative", "Cinzel",
+      "Cormorant Garamond", serif;
+    font-size: 1.25em;
+    font-weight: 700;
+    display: inline-block;
+  }
+
+  .hero-visual p {
     font-size: 1.1rem;
-    max-width: 600px;
-    margin: 0.5rem auto 0;
+    max-width: 540px;
+    margin: 0;
     line-height: 1.6;
+    opacity: 0.9;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .hero-copy p {
+    font-size: 1.1rem;
+    max-width: 640px;
+    line-height: 1.6;
+    margin: 0;
     opacity: 0.85;
   }
 
+  /* Feed styles */
+
   .feed {
+    color: inherit;
+    text-align: left;
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     align-items: center;
-    gap: 1.5rem;
-    padding: 3rem 1rem 4rem;
-    color: inherit;
+    overflow-y: auto;
+    gap: 1.25rem;
   }
 
   .feed h2 {
-    text-align: center;
-    font-size: clamp(2rem, 2.3vw, 2.5rem);
-    letter-spacing: 0.04em;
+    font-size: clamp(1.6rem, 2vw, 2rem);
+    font-weight: 600;
+    letter-spacing: 0.01em;
     margin: 0;
+    width: min(720px, 100%);
   }
 
   .feed ul {
     list-style: none;
     padding: 0;
     margin: 0;
-    display: grid;
-    gap: 1rem;
-    width: min(640px, 100%);
+    width: min(720px, 100%);
   }
 
   .feed li {
-    background: #fffdf5;
-    border-radius: 18px;
-    padding: 1.5rem;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    box-shadow: 0 20px 45px rgba(15, 11, 5, 0.08);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    padding: 1.25rem 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
   }
 
-  .feed li:hover {
-    transform: scale(1.01);
-    box-shadow: 0 30px 60px rgba(15, 11, 5, 0.15);
+  .feed li:last-child {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
 
   .feed li a {
-    font-size: 1.35rem;
-    color: var(--link);
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    display: inline-block;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .feed li a:hover {
+    text-decoration: underline;
   }
 
   .feed .date {
     display: block;
-    font-size: 0.95rem;
-    opacity: 0.7;
-    margin-top: 0.25rem;
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 600;
+    opacity: 0.9;
   }
 
   .feed .excerpt {
-    margin: 0.85rem 0 0;
-    line-height: 1.6;
-    color: rgba(28, 23, 12, 0.8);
+    margin: 0.6rem 0 0;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    opacity: 0.82;
+    max-width: 60ch;
   }
 
   @media (max-width: 480px) {
+    .page-layout > section {
+      padding: 2rem 1rem;
+    }
+
     .feed li {
-      padding: 1.2rem;
+      padding: 1rem 0;
     }
 
     .feed li a {
-      font-size: 1.2rem;
+      font-size: 1rem;
+    }
+
+    .feed .excerpt {
+      font-size: 0.95rem;
     }
   }
 
-  /* Accessible-only h1 */
   .sr-only {
     position: absolute;
     width: 1px;

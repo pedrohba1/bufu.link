@@ -2,6 +2,7 @@
 title: "In Favor of Self Domain on the Internet"
 slug: "in-favor-of-self-domain-on-internet"
 date: "2024-03-08"
+excerpt: "saudosims of an age I've barely lived and yet another nerd telling everyone they are doing the internet wrong"
 ---
 
 > In this blogpost, I talk about the right way the internet should be used. Yes, everybody and their mom, literally, is using it wrong, and I know the right way ([IT IS MY WAY OR THE HIGHWAY](https://www.youtube.com/watch?v=Dn8vzTsnPps&list=RDDn8vzTsnPps&start_radio=1)). Also, how to go back to the right way, and maybe why we can't go back.
