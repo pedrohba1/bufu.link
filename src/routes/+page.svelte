@@ -26,18 +26,18 @@
     </div>
   </section>
 
-  <section aria-label="Introductory note" class="py-14 mb-5">
+  <div aria-label="Introductory note" class="py-14 mb-5">
     <div
-      class="mx-auto flex w-full max-w-[35rem] flex-col items-center gap-6 text-center"
+      class="mx-auto flex w-full max-w-[35rem] flex-col space-around text-center"
     >
-      <p class="text-base leading-6">Welcome.</p>
-      <p class="text-base leading-8 opacity-85">
+      <p class="text-base">Welcome.</p>
+      <p class="text-left leading-8 opacity-85">
         This is my own plot of internet land where I cover everything from open
         source software, music, and computer science wizardry to self-hosting
         experiments and whatever else I feel like tinkering with at the time.
       </p>
     </div>
-  </section>
+  </div>
 
   <div class="my-14">
     <LatestArticles />
