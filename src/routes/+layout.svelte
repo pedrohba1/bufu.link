@@ -78,7 +78,9 @@
 <!--     {theme === "dark" ? "Light Mode" : "Dark Mode"} -->
 <!--   </button> -->
 <!-- </div> -->
-<slot />
+<div class="page-shell">
+  <slot />
+</div>
 <hr class="footer-divider" aria-hidden="true" />
 <ArticleFooter />
 
@@ -121,5 +123,12 @@
     margin: 3rem auto 0;
     border: 0;
     border-top: 1px solid rgba(28, 23, 12, 0.15);
+  }
+
+  .page-shell {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 3vw, 3rem);
+    box-sizing: border-box;
   }
 </style>

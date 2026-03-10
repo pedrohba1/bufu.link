@@ -35,7 +35,7 @@
 </script>
 
 <div
-  class="flex w-full max-w-[720px] flex-col items-center text-left"
+  class="flex full flex-col items-center text-left"
   aria-label="Latest articles"
 >
   <h2 class="font-semibold">Latest articles</h2>
@@ -45,7 +45,7 @@
   {:else if articles.length === 0}
     <p class="mt-4">No articles yet. Check back soon.</p>
   {:else}
-    <ul class="mt-6 w-full list-none p-0">
+    <ul class="mt-6 p-0 w-full list-none p-0">
       {#each articles as article}
         <li
           class="border-t border-black/10 py-5 dark:border-white/10 first:border-t-0"
