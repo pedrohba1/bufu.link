@@ -2,8 +2,13 @@
   import LatestArticles from "$lib/LatestArticles.svelte";
 </script>
 
-<main class="">
-  <section class="hero-visual" aria-labelledby="pond-label">
+<main
+  class="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-10 sm:px-8 lg:px-10"
+>
+  <section
+    class="flex flex-col items-center border-b border-black/10 pb-16 pt-6 text-center dark:border-white/10"
+    aria-labelledby="pond-label"
+  >
     <h1 id="pond-label" class="sr-only">Homelab</h1>
 
     <img
@@ -11,95 +16,45 @@
       width="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
+      class="mb-6 h-auto w-full max-w-[400px]"
     />
 
-    <h1>
-      <span class="fancy"> The Pond</span>
+    <h1 class="mb-3 text-4xl leading-none sm:text-5xl">
+      <span class="fancy">The Pond</span>
     </h1>
-    <p>Welcome!</p>
+
+    <p class="max-w-xl text-base leading-7 opacity-80 sm:text-lg">Welcome!</p>
   </section>
 
-  <section aria-label="Introductory note">
-    <p>This is my own piece of internet land.</p>
+  <section
+    aria-label="Introductory note"
+    class="border-b border-black/10 py-14 dark:border-white/10"
+  >
+    <div class="mx-auto max-w-2xl space-y-6 text-center sm:text-left">
+      <p class="text-lg leading-8">This is my own piece of internet land.</p>
 
-    <p class="auto">
-      I cover many topics of interest in this website, in no particular order.
-      Such as: open source software, music, computer science wizardry, actual
-      wizardry, self-hosting experiments, and whatever else I feel like
-      tinkering with at the time.
-    </p>
+      <p class="text-base leading-8 opacity-85 sm:text-lg">
+        I cover many topics of interest in this website, in no particular order.
+        Such as: open source software, music, computer science wizardry, actual
+        wizardry, self-hosting experiments, and whatever else I feel like
+        tinkering with at the time.
+      </p>
+    </div>
   </section>
 
-  <LatestArticles />
+  <section class="py-14">
+    <LatestArticles />
+  </section>
 </main>
 
 <style>
   @import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&display=swap");
 
-  .page-layout {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .page-layout > section {
-    flex: 1 1 0;
-    padding: clamp(2.5rem, 3.5vw, 4rem) 1rem;
-    min-height: 0;
-  }
-
-  .hero-visual {
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .hero-visual h1 {
-    font-size: clamp(2.3rem, 3vw, 3.9rem);
-    margin: 1rem 0 0.5rem;
-    line-height: 1.1;
-  }
-
-  .hero-visual h1 .fancy {
+  .fancy {
     font-family: "Times New Roman", "Cinzel Decorative", "Cinzel",
       "Cormorant Garamond", serif;
-    font-size: 1.25em;
     font-weight: 700;
     display: inline-block;
-  }
-
-  .hero-visual p {
-    font-size: 1.1rem;
-    max-width: 540px;
-    margin: 0;
-    line-height: 1.6;
-    opacity: 0.9;
-  }
-
-  .hero-copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    text-align: center;
-  }
-
-  .hero-copy p {
-    font-size: 1.1rem;
-    max-width: 640px;
-    line-height: 1.6;
-    margin: 0;
-    opacity: 0.85;
-  }
-
-  @media (max-width: 480px) {
-    .page-layout > section {
-      padding: 2rem 1rem;
-    }
   }
 
   .sr-only {
@@ -112,6 +67,4 @@
     clip: rect(0, 0, 0, 0);
     border: 0;
   }
-
-  /* Light theme overrides live in the root layout */
 </style>
