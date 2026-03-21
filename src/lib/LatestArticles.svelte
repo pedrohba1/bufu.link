@@ -1,18 +1,20 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import ArticleFooter from "$lib/ArticleFooter.svelte";
+  import { languageStore } from "$lib/stores/language";
 
   type Article = {
     slug: string;
     title: string;
     date: string;
     excerpt?: string;
+    language?: string;
   };
 
   export let limit = 5;
 
   let articles: Article[] = [];
   let loading = true;
+  let currentLanguage = "en";
 
   const formatDate = (value: string) =>
     new Date(value).toLocaleDateString(undefined, {
@@ -20,9 +22,17 @@
       year: "numeric",
     });
 
-  onMount(async () => {
+  const buildUrl = (language: string) => {
+    const params = new URLSearchParams();
+    params.set("limit", String(limit));
+    params.set("language", language);
+    return `/api/articles?${params.toString()}`;
+  };
+
+  const fetchArticles = async (language: string) => {
+    loading = true;
     try {
-      const res = await fetch(`/api/articles?limit=${limit}`);
+      const res = await fetch(buildUrl(language));
       if (res.ok) {
         articles = await res.json();
       }
@@ -31,6 +41,15 @@
     } finally {
       loading = false;
     }
+  };
+
+  onMount(() => {
+    const unsubscribe = languageStore.subscribe((value) => {
+      if (currentLanguage === value && articles.length > 0) return;
+      currentLanguage = value;
+      fetchArticles(value);
+    });
+    return unsubscribe;
   });
 </script>
 

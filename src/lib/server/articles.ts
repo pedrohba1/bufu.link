@@ -1,16 +1,19 @@
 import type { Component } from 'svelte';
 import { render } from 'svelte/server';
+import { normalizeLanguage } from '$lib/i18n';
 
 export type ArticleFrontmatter = {
 	title: string;
 	date: string;
 	excerpt?: string;
 	author?: string;
+	language?: string;
 	slug?: string;
 };
 
 export type ArticleSummary = ArticleFrontmatter & {
 	slug: string;
+	language: string;
 };
 
 type MarkdownModule = {
@@ -34,12 +37,14 @@ const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 	const fallbackSlug = slugFromPath(filepath);
 	const metadata = mod.metadata ?? {};
 	const slug = metadata.slug ?? fallbackSlug;
+	const language = normalizeLanguage(metadata.language) ?? 'en';
 	return {
 		slug,
 		title: metadata.title ?? slug,
 		date: metadata.date ?? '1970-01-01',
 		excerpt: metadata.excerpt,
 		author: metadata.author,
+		language,
 		module: mod
 	};
 };
@@ -51,8 +56,12 @@ const articleRecords: ArticleRecord[] = Object.entries(markdownModules).map(([fi
 const sortByNewest = (articles: ArticleSummary[]) =>
 	articles.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-export const getArticles = (limit?: number): ArticleSummary[] => {
-	const sorted = sortByNewest(articleRecords);
+export const getArticles = (limit?: number, language?: string): ArticleSummary[] => {
+	const normalizedLanguage = normalizeLanguage(language);
+	const filtered = normalizedLanguage
+		? articleRecords.filter((entry) => entry.language === normalizedLanguage)
+		: articleRecords;
+	const sorted = sortByNewest(filtered);
 	if (typeof limit === 'number' && !Number.isNaN(limit)) {
 		return sorted.slice(0, limit);
 	}
@@ -69,6 +78,7 @@ export const getArticle = async (slug: string): Promise<(ArticleSummary & { html
 		date: record.date,
 		excerpt: record.excerpt,
 		author: record.author,
+		language: record.language,
 		html: rendered.html
 	};
 };
