@@ -3,7 +3,6 @@
   import "../app.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
-  import { SUPPORTED_LANGUAGES } from "$lib/i18n";
 
   type Theme = "dark" | "light";
 
@@ -72,7 +71,6 @@
       theme = preferred;
       setThemeAttr(preferred);
     }
-    languageStore.reset();
   });
 
   const LANGUAGE_LABELS: Record<string, string> = {
@@ -80,9 +78,23 @@
     pt: "Português",
   };
 
-  const handleLanguageChange = (event: Event) => {
-    const select = event.currentTarget as HTMLSelectElement;
-    languageStore.setLanguage(select.value);
+  const supportedLanguages = languageStore.supported;
+  let isMenuOpen = false;
+  let pickerElement: HTMLDivElement | null = null;
+
+  const toggleMenu = () => {
+    isMenuOpen = !isMenuOpen;
+  };
+
+  const selectLanguage = (code: string) => {
+    languageStore.setLanguage(code);
+    isMenuOpen = false;
+  };
+
+  const closeMenu = (event: FocusEvent) => {
+    const related = event.relatedTarget as Node | null;
+    if (!pickerElement || (related && pickerElement.contains(related))) return;
+    isMenuOpen = false;
   };
 </script>
 
@@ -92,16 +104,47 @@
 <!--   </button> -->
 <!-- </div> -->
 <div class="page-shell">
-  <div class="layout-toolbar" aria-label="Global settings">
-    <div class="language-switcher">
-      <label for="language-picker">Language</label>
-      <select id="language-picker" value={$languageStore} on:change={handleLanguageChange}>
-        {#each SUPPORTED_LANGUAGES as code}
-          <option value={code}>{LANGUAGE_LABELS[code] ?? code}</option>
-        {/each}
-      </select>
+  <header class="page-nav pt-8">
+    <div class="nav-section nav-left"></div>
+    <div class="nav-section nav-center"></div>
+    <div class="nav-section nav-right">
+      <div
+        class="locale-picker"
+        bind:this={pickerElement}
+        on:focusout={closeMenu}
+      >
+        <button
+          class="locale-btn"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded={isMenuOpen}
+          on:click={toggleMenu}
+        >
+          <span class="locale-code">{$languageStore}</span>
+          <span class="locale-chevron" aria-hidden="true">▾</span>
+        </button>
+
+        {#if isMenuOpen}
+          <ul class="locale-menu" role="listbox" aria-label="Language menu">
+            {#each supportedLanguages as code}
+              <li>
+                <button
+                  type="button"
+                  class="locale-option"
+                  role="option"
+                  aria-selected={$languageStore === code}
+                  on:click={() => selectLanguage(code)}
+                >
+                  <span>{LANGUAGE_LABELS[code] ?? code}</span>
+                  <span class="locale-code">{code}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
     </div>
-  </div>
+  </header>
   <slot />
 </div>
 <hr class="footer-divider" aria-hidden="true" />
@@ -144,44 +187,100 @@
     width: min(1200px, 100%);
     margin-inline: auto;
     padding-inline: clamp(1.25rem, 3vw, 3rem);
+
     box-sizing: border-box;
   }
 
-  .layout-toolbar {
+  .nav-section {
+    flex: 1;
+  }
+
+  .nav-center {
+    text-align: center;
+  }
+
+  .nav-right {
     display: flex;
     justify-content: flex-end;
-    align-items: center;
-    margin-bottom: clamp(1rem, 2vw, 1.75rem);
+    position: relative;
   }
 
-  .language-switcher {
+  .locale-picker {
+    position: relative;
+  }
+
+  .locale-btn {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
+    gap: 0.4rem;
+    border: none;
+    background: none;
+    padding: 0;
+    color: var(--text);
     font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .language-switcher label {
     font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
   }
 
-  .language-switcher select {
-    border: 1px solid rgba(28, 23, 12, 0.4);
+  .locale-btn .world-icon {
+    display: inline-flex;
+    margin-right: 0.25rem;
+  }
+
+  .locale-btn:focus-visible {
+    outline: 2px solid rgba(0, 86, 179, 0.55);
+    outline-offset: 2px;
+  }
+
+  .world-icon svg {
+    width: 1rem;
+    height: 1rem;
+    display: block;
+  }
+
+  .locale-chevron {
+    font-size: 0.8rem;
+  }
+
+  .locale-menu {
+    position: absolute;
+    top: calc(100% + 0.35rem);
+    right: 0;
+    background: var(--bg-card);
+    box-shadow: 0 10px 30px rgba(28, 23, 12, 0.15);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 0.65rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0;
+    min-width: 11rem;
+    z-index: 10;
+  }
+
+  .locale-option {
+    width: 100%;
     background: transparent;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
+    border: none;
+    padding: 0.45rem 1rem;
+    text-align: left;
     font-size: 0.85rem;
     color: var(--text);
-    font-family: inherit;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
   }
 
-  .language-switcher select:focus-visible {
-    outline: 2px solid rgba(0, 86, 179, 0.7);
-    outline-offset: 2px;
+  .locale-option:hover,
+  .locale-option:focus-visible {
+    background: rgba(0, 86, 179, 0.1);
+    outline: none;
+  }
+
+  .locale-code {
+    font-variant: petite-caps;
+    opacity: 0.7;
   }
 </style>
