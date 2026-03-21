@@ -5,8 +5,9 @@ date: 2026-03-20
 tags:
   - auto-reflexão
 language: pt
+excerpt: Qual o motivo de ter todo esse apego com a profissão?
 ---
->Breaking news: estou dese mpregado e comecei a refletir
+>Breaking news: estou desempregado e comecei a refletir
 
 Praticamente todo encontro social começa assim: "Oi, meu nome é João, e eu trabalho com marcenaria". O que você mudaria é o nome, se não fosse João, e a profissão. Por que a profissão é um aspecto tão importante na definição do “eu”? Sempre foi assim? Caçadores-coletores do passado também se apresentavam dessa forma? "Oi, eu Grug, Grug caça."
 

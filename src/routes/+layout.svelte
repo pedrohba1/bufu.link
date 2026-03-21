@@ -103,7 +103,7 @@
 <!--     {theme === "dark" ? "Light Mode" : "Dark Mode"} -->
 <!--   </button> -->
 <!-- </div> -->
-<div class="page-shell">
+<div class="page-shell pt-8">
   <header class="page-nav pt-8">
     <div class="nav-section nav-left"></div>
     <div class="nav-section nav-center"></div>
@@ -120,6 +120,28 @@
           aria-expanded={isMenuOpen}
           on:click={toggleMenu}
         >
+          <span class="inline-flex mr-1" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              role="presentation"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+              <path
+                d="M2 12h20M12 2c2.5 3 2.5 7 0 10M12 22c-2.5-3-2.5-7 0-10"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+              />
+            </svg>
+          </span>
           <span class="locale-code">{$languageStore}</span>
           <span class="locale-chevron" aria-hidden="true">▾</span>
         </button>
@@ -224,20 +246,9 @@
     cursor: pointer;
   }
 
-  .locale-btn .world-icon {
-    display: inline-flex;
-    margin-right: 0.25rem;
-  }
-
   .locale-btn:focus-visible {
     outline: 2px solid rgba(0, 86, 179, 0.55);
     outline-offset: 2px;
-  }
-
-  .world-icon svg {
-    width: 1rem;
-    height: 1rem;
-    display: block;
   }
 
   .locale-chevron {
