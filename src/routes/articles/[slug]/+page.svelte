@@ -12,9 +12,56 @@
     content?: string;
   };
 
-  export let data: { article: Article };
+  type Comment = {
+    id: number;
+    article_slug: string;
+    author_name: string;
+    email: string | null;
+    body: string;
+    created_at: string;
+  };
+
+  export let data: { article: Article; comments: Comment[] };
 
   const article = data.article;
+  let comments: Comment[] = data.comments ?? [];
+
+  let authorName = '';
+  let email = '';
+  let body = '';
+  let isSubmitting = false;
+  let submitError = '';
+
+  const submitComment = async () => {
+    submitError = '';
+    isSubmitting = true;
+
+    try {
+      const response = await fetch(`/api/articles/${article.slug}/comments`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ authorName, email, body })
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.message || `Failed to submit comment (${response.status}).`);
+      }
+
+      const refreshed = await fetch(`/api/articles/${article.slug}/comments`);
+      if (!refreshed.ok) {
+        throw new Error('Comment posted, but failed to refresh the list.');
+      }
+
+      const payload = await refreshed.json();
+      comments = payload.comments ?? [];
+      body = '';
+    } catch (err) {
+      submitError = err instanceof Error ? err.message : 'Unknown error.';
+    } finally {
+      isSubmitting = false;
+    }
+  };
 </script>
 
 <article>
@@ -23,12 +70,59 @@
     {new Date(article.date).toLocaleDateString()}
     {article.author ? `• by ${article.author}` : ""}
   </p>
-  <!-- {#if article.excerpt} -->
-  <!--   <p class="excerpt">{article.excerpt}</p> -->
-  <!-- {/if} -->
   {#if article.content}
     <div class="content" aria-label="Article body">{@html article.content}</div>
   {/if}
+
+  <section class="comments" aria-label="Comments section">
+    <h2>Comments</h2>
+    <p class="helper">Max 10 comments/hour per IP. Email is optional.</p>
+
+    <form
+      on:submit|preventDefault={submitComment}
+      class="comment-form"
+      aria-label="Leave a comment"
+    >
+      <label>
+        Name
+        <input bind:value={authorName} maxlength="120" placeholder="Anonymous" />
+      </label>
+
+      <label>
+        Email (optional)
+        <input bind:value={email} type="email" maxlength="255" placeholder="you@example.com" />
+      </label>
+
+      <label>
+        Comment
+        <textarea bind:value={body} maxlength="5000" required rows="6"></textarea>
+      </label>
+
+      {#if submitError}
+        <p class="error">{submitError}</p>
+      {/if}
+
+      <button type="submit" disabled={isSubmitting || !body.trim()}>
+        {isSubmitting ? 'Posting…' : 'Post comment'}
+      </button>
+    </form>
+
+    {#if comments.length === 0}
+      <p>No comments yet.</p>
+    {:else}
+      <ul class="comment-list">
+        {#each comments as comment}
+          <li>
+            <p class="comment-meta">
+              <strong>{comment.author_name}</strong>
+              <span>{new Date(comment.created_at).toLocaleString()}</span>
+            </p>
+            <p class="comment-body">{comment.body}</p>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
 </article>
 
 <style>
@@ -42,10 +136,6 @@
     font-size: 0.95rem;
     margin-bottom: 1rem;
   }
-  .excerpt {
-    font-style: italic;
-    color: var(--text-muted);
-  }
   .content {
     line-height: 1.7;
   }
@@ -58,4 +148,75 @@
     margin: 2rem 0 1rem;
   }
 
+  .comments {
+    margin-top: 3rem;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 2rem;
+  }
+  .helper {
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+  .comment-form {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 500;
+  }
+  input,
+  textarea {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+  }
+  button {
+    width: fit-content;
+    border: none;
+    background: #111827;
+    color: white;
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.8rem;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .error {
+    color: #b91c1c;
+    margin: 0;
+  }
+  .comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .comment-list li {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    padding: 0.85rem;
+  }
+  .comment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 0.45rem;
+  }
+  .comment-meta span {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  .comment-body {
+    white-space: pre-wrap;
+    margin: 0;
+  }
 </style>

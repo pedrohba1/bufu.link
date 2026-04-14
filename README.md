@@ -1,38 +1,122 @@
-# sv
+# bufu.link
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
+## Development
 
 ```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
+npm install
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+## Comment system (Cloudflare + D1)
 
-To create a production version of your app:
+This project now supports article comments with these rules:
+
+- comments are enabled on all articles
+- email is optional
+- content is user-provided (no moderation in this implementation)
+- per-IP flood control: **max 10 comments per hour**
+
+### Required Cloudflare bindings/secrets
+
+In Cloudflare (Workers/Pages), configure:
+
+1. **D1 binding**
+   - Binding name: `COMMENTS_DB`
+   - Value: your D1 database
+
+2. **Secret**
+   - Name: `COMMENT_IP_PEPPER`
+   - Value: a long random secret (used to hash IP addresses before storage)
+
+No external API keys are required for comments.
+
+### Do I put `COMMENTS_DB` in `.env`?
+
+Short answer: **no** for production Cloudflare deploys.
+
+- `COMMENTS_DB` is a **Cloudflare binding** (an object), so it must be configured in Cloudflare/Wrangler, not as a plain string in `.env`.
+- `COMMENT_IP_PEPPER` is a **secret string**, so it can be configured as a Cloudflare secret, and for local non-Cloudflare runs you can place it in `.env` as `COMMENT_IP_PEPPER=...`.
+
+### D1 schema
+
+Apply this SQL to your D1 database:
+
+```sql
+CREATE TABLE IF NOT EXISTS comments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  article_slug TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  email TEXT,
+  body TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_comments_article_created_at
+  ON comments(article_slug, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_comments_ip_created_at
+  ON comments(ip_hash, created_at);
+```
+
+### API routes
+
+- `GET /api/articles/:slug/comments` — list comments for an article
+- `POST /api/articles/:slug/comments` — submit a comment
+
+`POST` body:
+
+```json
+{
+  "authorName": "optional",
+  "email": "optional@example.com",
+  "body": "required"
+}
+```
+
+If an IP posts more than 10 comments in the last rolling hour, API returns `429`.
+
+### Linking an existing D1 DB in Cloudflare
+
+If you already created the database, link it like this:
+
+1. Find DB info (name + `database_id`)
 
 ```sh
-npm run build
+npx wrangler d1 list
 ```
 
-You can preview the production build with `npm run preview`.
+2. Add a D1 binding named `COMMENTS_DB`
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+For **Workers** (`wrangler.toml`):
+
+```toml
+[[d1_databases]]
+binding = "COMMENTS_DB"
+database_name = "<YOUR_DB_NAME>"
+database_id = "<YOUR_DATABASE_ID>"
+```
+
+For **Pages** (`wrangler.toml`):
+
+```toml
+[[env.production.d1_databases]]
+binding = "COMMENTS_DB"
+database_name = "<YOUR_DB_NAME>"
+database_id = "<YOUR_DATABASE_ID>"
+```
+
+3. Set the IP pepper secret
+
+```sh
+npx wrangler secret put COMMENT_IP_PEPPER
+```
+
+4. Apply schema
+
+```sh
+npx wrangler d1 execute <YOUR_DB_NAME> --remote --file=./schema.sql
+```
+
+(Or paste the SQL from this README into the Cloudflare D1 SQL console.)
+

@@ -1,0 +1,11 @@
+name = "bufu-link"
+compatibility_date = "2026-04-14"
+
+# D1 binding used by comments API code (platform.env.COMMENTS_DB)
+[[d1_databases]]
+binding = "COMMENTS_DB"
+database_name = "bufulink_landing"
+database_id = "d62be161-37da-4047-9f54-e01d56263f78"
+
+# Set with: npx wrangler secret put COMMENT_IP_PEPPER
+# (do not hardcode secrets in this file)
