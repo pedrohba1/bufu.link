@@ -1,5 +1,11 @@
 name = "bufu-link"
+main = "worker.js"
 compatibility_date = "2026-04-14"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./build/client"
+binding = "ASSETS"
 
 # D1 binding used by comments API code (platform.env.COMMENTS_DB)
 [[d1_databases]]
