@@ -11,7 +11,11 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 
 	let comments: CommentRecord[] = [];
 	if (platform?.env?.COMMENTS_DB) {
-		comments = await listCommentsByArticle(platform.env.COMMENTS_DB, slug, 500);
+		try {
+			comments = await listCommentsByArticle(platform.env.COMMENTS_DB, slug, 500);
+		} catch (cause) {
+			console.error('Failed to load comments for article', { slug, cause });
+		}
 	}
 
 	return {
