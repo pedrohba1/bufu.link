@@ -12,6 +12,9 @@ import { getArticle } from '$lib/server/articles';
 const MISSING_DB_MESSAGE =
 	'Comments database is not configured. Add a D1 binding named COMMENTS_DB.';
 
+const getErrorMessage = (cause: unknown) =>
+	cause instanceof Error ? cause.message : String(cause);
+
 const getDbFromPlatform = (platform: App.Platform | undefined) => {
 	const db = platform?.env?.COMMENTS_DB;
 	if (!db) throw error(500, MISSING_DB_MESSAGE);
@@ -39,8 +42,9 @@ export const GET: RequestHandler = async ({ params, platform }) => {
 		const comments = await listCommentsByArticle(db, slug);
 		return json({ comments });
 	} catch (cause) {
-		console.error('Failed to fetch comments', { slug, cause });
-		throw error(500, 'Failed to load comments.');
+		const message = `Failed to fetch comments for ${slug}: ${getErrorMessage(cause)}`;
+		console.error(message, { slug, cause });
+		throw error(500, message);
 	}
 };
 
@@ -96,7 +100,8 @@ export const POST: RequestHandler = async ({ params, platform, request }) => {
 			throw cause;
 		}
 
-		console.error('Failed to insert comment', { slug, cause });
-		throw error(500, 'Failed to post comment.');
+		const message = `Failed to post comment for ${slug}: ${getErrorMessage(cause)}`;
+		console.error(message, { slug, cause });
+		throw error(500, message);
 	}
 };

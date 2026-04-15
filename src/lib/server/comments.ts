@@ -26,6 +26,9 @@ export type CommentRecord = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const getErrorMessage = (cause: unknown) =>
+	cause instanceof Error ? cause.message : String(cause);
+
 export const getClientIp = (request: Request): string | null => {
 	const cfIp = request.headers.get('cf-connecting-ip');
 	if (cfIp) return cfIp;
@@ -103,17 +106,23 @@ export const insertCommentWithRateLimit = async (
 		ipHash: string;
 	}
 ): Promise<{ inserted: boolean; hourlyCount: number }> => {
-	const recentStatement = db
-		.prepare(
-			`SELECT COUNT(*) AS hourly_count
-			 FROM comments
-			 WHERE ip_hash = ?1
-			   AND datetime(created_at) > datetime('now', '-1 hour')`
-		)
-		.bind(args.ipHash);
+	let hourlyCount = 0;
 
-	const recent = await recentStatement.first<{ hourly_count: number }>();
-	const hourlyCount = Number(recent?.hourly_count ?? 0);
+	try {
+		const recentStatement = db
+			.prepare(
+				`SELECT COUNT(*) AS hourly_count
+				 FROM comments
+				 WHERE ip_hash = ?1
+				   AND datetime(created_at) > datetime('now', '-1 hour')`
+			)
+			.bind(args.ipHash);
+
+		const recent = await recentStatement.first<{ hourly_count: number }>();
+		hourlyCount = Number(recent?.hourly_count ?? 0);
+	} catch (cause) {
+		throw new Error(`Rate-limit query failed: ${getErrorMessage(cause)}`);
+	}
 
 	if (hourlyCount >= 10) {
 		return {
@@ -122,16 +131,20 @@ export const insertCommentWithRateLimit = async (
 		};
 	}
 
-	const insertResult = await db
-		.prepare(
-			`INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
-			 VALUES (?1, ?2, ?3, ?4, ?5)`
-		)
-		.bind(args.articleSlug, args.authorName, args.email, args.body, args.ipHash)
-		.run();
+	try {
+		const insertResult = await db
+			.prepare(
+				`INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
+				 VALUES (?1, ?2, ?3, ?4, ?5)`
+			)
+			.bind(args.articleSlug, args.authorName, args.email, args.body, args.ipHash)
+			.run();
 
-	if (!insertResult.success) {
-		throw new Error(insertResult.error || 'Failed to insert comment.');
+		if (!insertResult.success) {
+			throw new Error(insertResult.error || 'Unknown D1 run() failure.');
+		}
+	} catch (cause) {
+		throw new Error(`Comment insert failed: ${getErrorMessage(cause)}`);
 	}
 
 	return {
