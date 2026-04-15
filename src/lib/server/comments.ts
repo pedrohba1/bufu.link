@@ -29,6 +29,29 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const getErrorMessage = (cause: unknown) =>
 	cause instanceof Error ? cause.message : String(cause);
 
+const ensureCommentsSchema = async (db: D1Database) => {
+	const statements = [
+		`CREATE TABLE IF NOT EXISTS comments (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			article_slug TEXT NOT NULL,
+			author_name TEXT NOT NULL,
+			email TEXT,
+			body TEXT NOT NULL,
+			ip_hash TEXT NOT NULL,
+			created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+		)`,
+		'CREATE INDEX IF NOT EXISTS idx_comments_article_created ON comments(article_slug, created_at)',
+		'CREATE INDEX IF NOT EXISTS idx_comments_ip_created ON comments(ip_hash, created_at)'
+	];
+
+	for (const statement of statements) {
+		const result = await db.prepare(statement).run();
+		if (!result.success) {
+			throw new Error(result.error || 'Failed to initialize comments schema.');
+		}
+	}
+};
+
 export const getClientIp = (request: Request): string | null => {
 	const cfIp = request.headers.get('cf-connecting-ip');
 	if (cfIp) return cfIp;
@@ -79,6 +102,8 @@ export const listCommentsByArticle = async (
 	articleSlug: string,
 	limit = 200
 ): Promise<CommentRecord[]> => {
+	await ensureCommentsSchema(db);
+
 	const stmt = db
 		.prepare(
 			`SELECT id, article_slug, author_name, email, body, created_at
@@ -107,6 +132,8 @@ export const insertCommentWithRateLimit = async (
 	}
 ): Promise<{ inserted: boolean; hourlyCount: number }> => {
 	let hourlyCount = 0;
+
+	await ensureCommentsSchema(db);
 
 	try {
 		const recentStatement = db
