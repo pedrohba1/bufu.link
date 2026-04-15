@@ -128,7 +128,11 @@ This repo deploys with `wrangler versions upload` using:
 - `main = "worker.js"`
 - `[assets].directory = "./build"`
 
-`worker.js` bridges the SvelteKit server output from `build/server/*` to Cloudflare's `fetch` runtime and forwards static files via the `ASSETS` binding (mapping `/` to `/prerendered/index.html` and client assets to `/client/*`).
+`worker.js` bridges the SvelteKit server output from `build/server/*` to Cloudflare's `fetch` runtime and forwards static files via the `ASSETS` binding (mapping `/` to `/index.html` and client assets to `/client/*`).
+
+
+
+The build script also copies `build/prerendered/index.html` to `build/index.html`. This prevents Cloudflare static hosting from incorrectly exposing `/prerendered/` as the site root when no top-level `index.html` is present.
 
 Build + deploy:
 
