@@ -34,9 +34,14 @@ export const GET: RequestHandler = async ({ params, platform }) => {
 	if (!article) throw error(404, 'Article not found');
 
 	const db = getDbFromPlatform(platform);
-	const comments = await listCommentsByArticle(db, slug);
 
-	return json({ comments });
+	try {
+		const comments = await listCommentsByArticle(db, slug);
+		return json({ comments });
+	} catch (cause) {
+		console.error('Failed to fetch comments', { slug, cause });
+		throw error(500, 'Failed to load comments.');
+	}
 };
 
 export const POST: RequestHandler = async ({ params, platform, request }) => {
@@ -71,17 +76,27 @@ export const POST: RequestHandler = async ({ params, platform, request }) => {
 	}
 
 	const ipHash = await hashIp(ip, pepper);
-	const result = await insertCommentWithRateLimit(db, {
-		articleSlug: slug,
-		authorName: validated.authorName,
-		email: validated.email,
-		body: validated.body,
-		ipHash
-	});
 
-	if (!result.inserted) {
-		throw error(429, 'Rate limit exceeded: max 10 comments per IP each hour.');
+	try {
+		const result = await insertCommentWithRateLimit(db, {
+			articleSlug: slug,
+			authorName: validated.authorName,
+			email: validated.email,
+			body: validated.body,
+			ipHash
+		});
+
+		if (!result.inserted) {
+			throw error(429, 'Rate limit exceeded: max 10 comments per IP each hour.');
+		}
+
+		return json({ ok: true, remainingThisHour: Math.max(0, 9 - result.hourlyCount) }, { status: 201 });
+	} catch (cause) {
+		if (cause && typeof cause === 'object' && 'status' in cause) {
+			throw cause;
+		}
+
+		console.error('Failed to insert comment', { slug, cause });
+		throw error(500, 'Failed to post comment.');
 	}
-
-	return json({ ok: true, remainingThisHour: Math.max(0, 9 - result.hourlyCount) }, { status: 201 });
 };

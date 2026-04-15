@@ -103,32 +103,39 @@ export const insertCommentWithRateLimit = async (
 		ipHash: string;
 	}
 ): Promise<{ inserted: boolean; hourlyCount: number }> => {
-	const statement = db
+	const recentStatement = db
 		.prepare(
-			`WITH recent AS (
-				SELECT COUNT(*) AS hourly_count
-				FROM comments
-				WHERE ip_hash = ?1
-				  AND datetime(created_at) > datetime('now', '-1 hour')
-			), inserted AS (
-				INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
-				SELECT ?2, ?3, ?4, ?5, ?1
-				WHERE (SELECT hourly_count FROM recent) < 10
-				RETURNING id
-			)
-			SELECT
-				EXISTS(SELECT 1 FROM inserted) AS inserted,
-				(SELECT hourly_count FROM recent) AS hourly_count;`
+			`SELECT COUNT(*) AS hourly_count
+			 FROM comments
+			 WHERE ip_hash = ?1
+			   AND datetime(created_at) > datetime('now', '-1 hour')`
 		)
-		.bind(args.ipHash, args.articleSlug, args.authorName, args.email, args.body);
+		.bind(args.ipHash);
 
-	const result = await statement.first<{ inserted: 0 | 1; hourly_count: number }>();
-	if (!result) {
-		throw new Error('Failed to insert comment.');
+	const recent = await recentStatement.first<{ hourly_count: number }>();
+	const hourlyCount = Number(recent?.hourly_count ?? 0);
+
+	if (hourlyCount >= 10) {
+		return {
+			inserted: false,
+			hourlyCount
+		};
+	}
+
+	const insertResult = await db
+		.prepare(
+			`INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
+			 VALUES (?1, ?2, ?3, ?4, ?5)`
+		)
+		.bind(args.articleSlug, args.authorName, args.email, args.body, args.ipHash)
+		.run();
+
+	if (!insertResult.success) {
+		throw new Error(insertResult.error || 'Failed to insert comment.');
 	}
 
 	return {
-		inserted: result.inserted === 1,
-		hourlyCount: result.hourly_count
+		inserted: true,
+		hourlyCount
 	};
 };
