@@ -11,7 +11,7 @@ const canBeClientAssetRequest = (pathname) =>
 	/\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|css|js|map|woff2?)$/i.test(pathname);
 
 const getAssetPathForRequest = (pathname) => {
-	if (pathname === '/') return '/prerendered/index.html';
+	if (pathname === '/') return '/index.html';
 	if (canBeClientAssetRequest(pathname)) return `/client${pathname}`;
 	return null;
 };
