@@ -1,4 +1,4 @@
-name = "bufu-link"
+name = "bufulink"
 main = "worker.js"
 compatibility_date = "2026-04-14"
 compatibility_flags = ["nodejs_compat"]
