@@ -4,7 +4,7 @@ compatibility_date = "2026-04-14"
 compatibility_flags = ["nodejs_compat"]
 
 [assets]
-directory = "./build/client"
+directory = "./build"
 binding = "ASSETS"
 
 # D1 binding used by comments API code (platform.env.COMMENTS_DB)

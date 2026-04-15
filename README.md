@@ -126,9 +126,9 @@ npx wrangler d1 execute <YOUR_DB_NAME> --remote --file=./schema.sql
 This repo deploys with `wrangler versions upload` using:
 
 - `main = "worker.js"`
-- `[assets].directory = "./build/client"`
+- `[assets].directory = "./build"`
 
-`worker.js` bridges the SvelteKit server output from `build/server/*` to Cloudflare's `fetch` runtime and forwards static files via the `ASSETS` binding.
+`worker.js` bridges the SvelteKit server output from `build/server/*` to Cloudflare's `fetch` runtime and forwards static files via the `ASSETS` binding (mapping `/` to `/prerendered/index.html` and client assets to `/client/*`).
 
 Build + deploy:
 
