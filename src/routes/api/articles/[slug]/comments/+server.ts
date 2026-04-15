@@ -12,6 +12,9 @@ import { getArticle } from '$lib/server/articles';
 const MISSING_DB_MESSAGE =
 	'Comments database is not configured. Add a D1 binding named COMMENTS_DB.';
 
+const getErrorMessage = (cause: unknown) =>
+	cause instanceof Error ? cause.message : String(cause);
+
 const getDbFromPlatform = (platform: App.Platform | undefined) => {
 	const db = platform?.env?.COMMENTS_DB;
 	if (!db) throw error(500, MISSING_DB_MESSAGE);
@@ -34,9 +37,15 @@ export const GET: RequestHandler = async ({ params, platform }) => {
 	if (!article) throw error(404, 'Article not found');
 
 	const db = getDbFromPlatform(platform);
-	const comments = await listCommentsByArticle(db, slug);
 
-	return json({ comments });
+	try {
+		const comments = await listCommentsByArticle(db, slug);
+		return json({ comments });
+	} catch (cause) {
+		const message = `Failed to fetch comments for ${slug}: ${getErrorMessage(cause)}`;
+		console.error(message, { slug, cause });
+		throw error(500, message);
+	}
 };
 
 export const POST: RequestHandler = async ({ params, platform, request }) => {
@@ -71,17 +80,28 @@ export const POST: RequestHandler = async ({ params, platform, request }) => {
 	}
 
 	const ipHash = await hashIp(ip, pepper);
-	const result = await insertCommentWithRateLimit(db, {
-		articleSlug: slug,
-		authorName: validated.authorName,
-		email: validated.email,
-		body: validated.body,
-		ipHash
-	});
 
-	if (!result.inserted) {
-		throw error(429, 'Rate limit exceeded: max 10 comments per IP each hour.');
+	try {
+		const result = await insertCommentWithRateLimit(db, {
+			articleSlug: slug,
+			authorName: validated.authorName,
+			email: validated.email,
+			body: validated.body,
+			ipHash
+		});
+
+		if (!result.inserted) {
+			throw error(429, 'Rate limit exceeded: max 10 comments per IP each hour.');
+		}
+
+		return json({ ok: true, remainingThisHour: Math.max(0, 9 - result.hourlyCount) }, { status: 201 });
+	} catch (cause) {
+		if (cause && typeof cause === 'object' && 'status' in cause) {
+			throw cause;
+		}
+
+		const message = `Failed to post comment for ${slug}: ${getErrorMessage(cause)}`;
+		console.error(message, { slug, cause });
+		throw error(500, message);
 	}
-
-	return json({ ok: true, remainingThisHour: Math.max(0, 9 - result.hourlyCount) }, { status: 201 });
 };

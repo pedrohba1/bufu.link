@@ -26,6 +26,32 @@ export type CommentRecord = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const getErrorMessage = (cause: unknown) =>
+	cause instanceof Error ? cause.message : String(cause);
+
+const ensureCommentsSchema = async (db: D1Database) => {
+	const statements = [
+		`CREATE TABLE IF NOT EXISTS comments (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			article_slug TEXT NOT NULL,
+			author_name TEXT NOT NULL,
+			email TEXT,
+			body TEXT NOT NULL,
+			ip_hash TEXT NOT NULL,
+			created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+		)`,
+		'CREATE INDEX IF NOT EXISTS idx_comments_article_created ON comments(article_slug, created_at)',
+		'CREATE INDEX IF NOT EXISTS idx_comments_ip_created ON comments(ip_hash, created_at)'
+	];
+
+	for (const statement of statements) {
+		const result = await db.prepare(statement).run();
+		if (!result.success) {
+			throw new Error(result.error || 'Failed to initialize comments schema.');
+		}
+	}
+};
+
 export const getClientIp = (request: Request): string | null => {
 	const cfIp = request.headers.get('cf-connecting-ip');
 	if (cfIp) return cfIp;
@@ -76,6 +102,8 @@ export const listCommentsByArticle = async (
 	articleSlug: string,
 	limit = 200
 ): Promise<CommentRecord[]> => {
+	await ensureCommentsSchema(db);
+
 	const stmt = db
 		.prepare(
 			`SELECT id, article_slug, author_name, email, body, created_at
@@ -103,32 +131,51 @@ export const insertCommentWithRateLimit = async (
 		ipHash: string;
 	}
 ): Promise<{ inserted: boolean; hourlyCount: number }> => {
-	const statement = db
-		.prepare(
-			`WITH recent AS (
-				SELECT COUNT(*) AS hourly_count
-				FROM comments
-				WHERE ip_hash = ?1
-				  AND datetime(created_at) > datetime('now', '-1 hour')
-			), inserted AS (
-				INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
-				SELECT ?2, ?3, ?4, ?5, ?1
-				WHERE (SELECT hourly_count FROM recent) < 10
-				RETURNING id
-			)
-			SELECT
-				EXISTS(SELECT 1 FROM inserted) AS inserted,
-				(SELECT hourly_count FROM recent) AS hourly_count;`
-		)
-		.bind(args.ipHash, args.articleSlug, args.authorName, args.email, args.body);
+	let hourlyCount = 0;
 
-	const result = await statement.first<{ inserted: 0 | 1; hourly_count: number }>();
-	if (!result) {
-		throw new Error('Failed to insert comment.');
+	await ensureCommentsSchema(db);
+
+	try {
+		const recentStatement = db
+			.prepare(
+				`SELECT COUNT(*) AS hourly_count
+				 FROM comments
+				 WHERE ip_hash = ?1
+				   AND datetime(created_at) > datetime('now', '-1 hour')`
+			)
+			.bind(args.ipHash);
+
+		const recent = await recentStatement.first<{ hourly_count: number }>();
+		hourlyCount = Number(recent?.hourly_count ?? 0);
+	} catch (cause) {
+		throw new Error(`Rate-limit query failed: ${getErrorMessage(cause)}`);
+	}
+
+	if (hourlyCount >= 10) {
+		return {
+			inserted: false,
+			hourlyCount
+		};
+	}
+
+	try {
+		const insertResult = await db
+			.prepare(
+				`INSERT INTO comments (article_slug, author_name, email, body, ip_hash)
+				 VALUES (?1, ?2, ?3, ?4, ?5)`
+			)
+			.bind(args.articleSlug, args.authorName, args.email, args.body, args.ipHash)
+			.run();
+
+		if (!insertResult.success) {
+			throw new Error(insertResult.error || 'Unknown D1 run() failure.');
+		}
+	} catch (cause) {
+		throw new Error(`Comment insert failed: ${getErrorMessage(cause)}`);
 	}
 
 	return {
-		inserted: result.inserted === 1,
-		hourlyCount: result.hourly_count
+		inserted: true,
+		hourlyCount
 	};
 };
