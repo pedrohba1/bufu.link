@@ -96,18 +96,41 @@
     if (!pickerElement || (related && pickerElement.contains(related))) return;
     isMenuOpen = false;
   };
+
+  $: themeIcon = theme === "dark" ? "sun" : "moon";
+  $: themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 </script>
 
-<!-- <div class="theme-toggle" aria-label="Toggle theme"> -->
-<!--   <button on:click={toggleTheme} class="theme-btn" title="Toggle theme"> -->
-<!--     {theme === "dark" ? "Light Mode" : "Dark Mode"} -->
-<!--   </button> -->
-<!-- </div> -->
 <div class="page-shell pt-8">
   <header class="page-nav pt-8">
     <div class="nav-section nav-left"></div>
     <div class="nav-section nav-center"></div>
     <div class="nav-section nav-right">
+      <button
+        class="theme-toggle-btn"
+        type="button"
+        on:click={toggleTheme}
+        title={themeLabel}
+        aria-label={themeLabel}
+      >
+        {#if theme === "dark"}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        {:else}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        {/if}
+      </button>
       <div
         class="locale-picker"
         bind:this={pickerElement}
@@ -177,11 +200,30 @@
     --bg: #fcf9f3;
     --bg-card: #fffdfa;
     --text: #1c170c;
-    --link: #0056b3; /* A deep, rich blue */
-
+    --link: #0056b3;
     --text-muted: rgba(28, 23, 12, 0.75);
     --shadow: rgba(0, 0, 0, 0.1);
     --shadow-hover: rgba(0, 0, 0, 0.18);
+    --border: rgba(28, 23, 12, 0.12);
+    --input-border: #d1d5db;
+    --btn-bg: #111827;
+    --btn-text: white;
+    --error: #b91c1c;
+  }
+
+  :global(body[data-theme="dark"]) {
+    --bg: #1d2021;
+    --bg-card: #282828;
+    --text: #d4be98;
+    --link: #7daea3;
+    --text-muted: rgba(212, 190, 152, 0.65);
+    --shadow: rgba(0, 0, 0, 0.35);
+    --shadow-hover: rgba(0, 0, 0, 0.5);
+    --border: rgba(212, 190, 152, 0.12);
+    --input-border: #504945;
+    --btn-bg: #7daea3;
+    --btn-text: #1d2021;
+    --error: #ea6962;
   }
 
   :global(body) {
@@ -190,6 +232,7 @@
     font-family: "Palatino", serif;
     background: var(--bg);
     color: var(--text);
+    transition: background 0.3s ease, color 0.3s ease;
   }
 
   :global(body a) {
@@ -198,11 +241,41 @@
     transition: color 0.15s ease;
   }
 
+  :global(body[data-theme="dark"] .invert-dark) {
+    filter: invert(0.88) hue-rotate(180deg) sepia(0.35) saturate(1.2);
+  }
+
   .footer-divider {
     width: min(720px, 100%);
     margin: 3rem auto 0;
     border: 0;
-    border-top: 1px solid rgba(28, 23, 12, 0.15);
+    border-top: 1px solid var(--border);
+  }
+
+  .theme-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--bg-card);
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: 0 1px 4px var(--shadow);
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    margin-right: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle-btn:hover {
+    box-shadow: 0 2px 8px var(--shadow-hover);
+  }
+
+  .theme-toggle-btn:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
   }
 
   .page-shell {
@@ -247,7 +320,7 @@
   }
 
   .locale-btn:focus-visible {
-    outline: 2px solid rgba(0, 86, 179, 0.55);
+    outline: 2px solid var(--link);
     outline-offset: 2px;
   }
 
@@ -260,8 +333,8 @@
     top: calc(100% + 0.35rem);
     right: 0;
     background: var(--bg-card);
-    box-shadow: 0 10px 30px rgba(28, 23, 12, 0.15);
-    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 30px var(--shadow);
+    border: 1px solid var(--border);
     border-radius: 0.65rem;
     list-style: none;
     margin: 0;
@@ -286,7 +359,7 @@
 
   .locale-option:hover,
   .locale-option:focus-visible {
-    background: rgba(0, 86, 179, 0.1);
+    background: color-mix(in srgb, var(--link) 10%, transparent);
     outline: none;
   }
 

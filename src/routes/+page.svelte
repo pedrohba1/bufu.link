@@ -12,7 +12,7 @@
       height="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
-      class="mx-auto mb-10 h-auto w-full max-w-[400px]"
+      class="invert-dark mx-auto mb-10 h-auto w-full max-w-[400px]"
     />
 
     <h1 class="text-4xl sm:text-5xl leading-tight">

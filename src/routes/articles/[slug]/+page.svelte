@@ -150,7 +150,7 @@
 
   .comments {
     margin-top: 3rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--border, #e5e7eb);
     padding-top: 2rem;
   }
   .helper {
@@ -170,26 +170,29 @@
   input,
   textarea {
     width: 100%;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--input-border, #d1d5db);
     border-radius: 0.4rem;
     padding: 0.55rem 0.7rem;
     font: inherit;
+    background: var(--bg-card, #fffdfa);
+    color: var(--text, #1c170c);
   }
   button {
     width: fit-content;
     border: none;
-    background: #111827;
-    color: white;
+    background: var(--btn-bg, #111827);
+    color: var(--btn-text, white);
     border-radius: 0.4rem;
     padding: 0.55rem 0.8rem;
     cursor: pointer;
+    transition: opacity 0.15s ease;
   }
   button:disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
   .error {
-    color: #b91c1c;
+    color: var(--error, #b91c1c);
     margin: 0;
   }
   .comment-list {
@@ -200,7 +203,7 @@
     gap: 1rem;
   }
   .comment-list li {
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--border, #e5e7eb);
     border-radius: 0.5rem;
     padding: 0.85rem;
   }

@@ -1,5 +1,5 @@
 <footer class="article-footer" aria-label="Article footer">
-  <img src="/frog.svg" width="140" height="86" alt="Frog illustration" />
+  <img src="/frog.svg" width="140" height="86" alt="Frog illustration" class="invert-dark" />
   <p>Carrying a little pond charm to the end of the read.</p>
 </footer>
 
