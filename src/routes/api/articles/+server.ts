@@ -7,6 +7,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const parsedLimit = limitParam ? Number.parseInt(limitParam, 10) : undefined;
 	const limit = typeof parsedLimit === 'number' && !Number.isNaN(parsedLimit) ? parsedLimit : undefined;
 	const languageParam = url.searchParams.get('language') ?? undefined;
-	const articles = getArticles(limit, languageParam);
+	const tagParam = url.searchParams.get('tag') ?? undefined;
+	const articles = getArticles(limit, languageParam, tagParam);
 	return json(articles);
 };

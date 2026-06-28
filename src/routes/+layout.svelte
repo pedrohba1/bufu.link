@@ -5,7 +5,7 @@
   import { languageStore } from "$lib/stores/language";
 
   const NAV_LINKS = [
-    { href: "/articles", label: "Notebook" },
+    { href: "/notebook", label: "Notebook" },
     { href: "/thoughts", label: "Thoughts" },
     { href: "/about", label: "About" },
   ];
@@ -319,7 +319,7 @@
   }
 
   .nav-logo-img {
-    height: 3rem;
+    height: 4rem;
     width: auto;
   }
 

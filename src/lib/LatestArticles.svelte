@@ -67,7 +67,7 @@
       <ul class="mt-6 w-full list-none p-0 pl-0 latest-articles__list">
       {#each articles as article}
         <li
-          class="border-t border-black/10 py-5 dark:border-white/10 first:border-t-0"
+          class="py-5"
         >
           <a
             href={`/articles/${article.slug}`}

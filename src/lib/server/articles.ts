@@ -9,6 +9,7 @@ export type ArticleFrontmatter = {
 	author?: string;
 	language?: string;
 	slug?: string;
+	tags?: string[];
 };
 
 export type ArticleSummary = ArticleFrontmatter & {
@@ -45,6 +46,7 @@ const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 		excerpt: metadata.excerpt,
 		author: metadata.author,
 		language,
+		tags: metadata.tags ?? [],
 		module: mod
 	};
 };
@@ -56,11 +58,14 @@ const articleRecords: ArticleRecord[] = Object.entries(markdownModules).map(([fi
 const sortByNewest = (articles: ArticleSummary[]) =>
 	articles.slice().sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
-export const getArticles = (limit?: number, language?: string): ArticleSummary[] => {
+export const getArticles = (limit?: number, language?: string, tag?: string): ArticleSummary[] => {
 	const normalizedLanguage = normalizeLanguage(language);
-	const filtered = normalizedLanguage
+	let filtered = normalizedLanguage
 		? articleRecords.filter((entry) => entry.language === normalizedLanguage)
 		: articleRecords;
+	if (tag) {
+		filtered = filtered.filter((entry) => entry.tags?.includes(tag));
+	}
 	const sorted = sortByNewest(filtered);
 	if (typeof limit === 'number' && !Number.isNaN(limit)) {
 		return sorted.slice(0, limit);
@@ -79,6 +84,7 @@ export const getArticle = async (slug: string): Promise<(ArticleSummary & { html
 		excerpt: record.excerpt,
 		author: record.author,
 		language: record.language,
+		tags: record.tags,
 		html: rendered.html
 	};
 };
