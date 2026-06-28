@@ -12,11 +12,12 @@
       height="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
-      class="invert-dark mx-auto mb-10 h-auto w-full max-w-[400px]"
+      class="invert-dark mx-auto mb-10 h-auto w-full max-w-[480px]"
+      style="margin-top: 5rem;"
     />
 
     <h1 class="text-4xl sm:text-5xl leading-tight">
-      <span class="fancy">The Pond</span>
+      <span>The Pond</span>
     </h1>
 
     <p class="mt-3 text-base opacity-80">Welcome.</p>
@@ -47,4 +48,4 @@
     border: 0;
   }
 
-</style>
+  </style>

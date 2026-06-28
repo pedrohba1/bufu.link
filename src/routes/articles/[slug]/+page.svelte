@@ -137,7 +137,7 @@
     margin-bottom: 1rem;
   }
   .content {
-    line-height: 1.7;
+    line-height: 1.55;
   }
   .content :global(p) {
     margin: 1rem 0;

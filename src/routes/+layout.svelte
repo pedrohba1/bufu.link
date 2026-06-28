@@ -4,6 +4,12 @@
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
 
+  const NAV_LINKS = [
+    { href: "/articles", label: "Notebook" },
+    { href: "/thoughts", label: "Thoughts" },
+    { href: "/about", label: "About" },
+  ];
+
   type Theme = "dark" | "light";
 
   const setThemeAttr = (value: Theme) => {
@@ -103,91 +109,97 @@
 
 <div class="page-shell pt-8">
   <header class="page-nav pt-8">
-    <div class="nav-section nav-left"></div>
-    <div class="nav-section nav-center"></div>
-    <div class="nav-section nav-right">
+    <a href="/" class="nav-logo" aria-label="Home">
+      <img src="casinha.svg" alt="" class="nav-logo-img invert-dark" />
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      {#each NAV_LINKS as link}
+        <a href={link.href} class="nav-link">{link.label}</a>
+      {/each}
+    </nav>
+    <div class="nav-actions">
       <button
         class="theme-toggle-btn"
+      type="button"
+      on:click={toggleTheme}
+      title={themeLabel}
+      aria-label={themeLabel}
+    >
+      {#if theme === "dark"}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      {:else}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      {/if}
+    </button>
+    <div
+      class="locale-picker"
+      bind:this={pickerElement}
+      on:focusout={closeMenu}
+    >
+      <button
+        class="locale-btn"
         type="button"
-        on:click={toggleTheme}
-        title={themeLabel}
-        aria-label={themeLabel}
+        aria-haspopup="listbox"
+        aria-expanded={isMenuOpen}
+        on:click={toggleMenu}
       >
-        {#if theme === "dark"}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-            <circle cx="12" cy="12" r="5"/>
-            <line x1="12" y1="1" x2="12" y2="3"/>
-            <line x1="12" y1="21" x2="12" y2="23"/>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
-            <line x1="1" y1="12" x2="3" y2="12"/>
-            <line x1="21" y1="12" x2="23" y2="12"/>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        <span class="inline-flex mr-1" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            role="presentation"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <circle
+              cx="12"
+              cy="12"
+              r="10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
+            <path
+              d="M2 12h20M12 2c2.5 3 2.5 7 0 10M12 22c-2.5-3-2.5-7 0-10"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            />
           </svg>
-        {:else}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-        {/if}
+        </span>
+        <span class="locale-code">{$languageStore}</span>
+        <span class="locale-chevron" aria-hidden="true">▾</span>
       </button>
-      <div
-        class="locale-picker"
-        bind:this={pickerElement}
-        on:focusout={closeMenu}
-      >
-        <button
-          class="locale-btn"
-          type="button"
-          aria-haspopup="listbox"
-          aria-expanded={isMenuOpen}
-          on:click={toggleMenu}
-        >
-          <span class="inline-flex mr-1" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              role="presentation"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="10"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.4"
-              />
-              <path
-                d="M2 12h20M12 2c2.5 3 2.5 7 0 10M12 22c-2.5-3-2.5-7 0-10"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.4"
-              />
-            </svg>
-          </span>
-          <span class="locale-code">{$languageStore}</span>
-          <span class="locale-chevron" aria-hidden="true">▾</span>
-        </button>
 
-        {#if isMenuOpen}
-          <ul class="locale-menu" role="listbox" aria-label="Language menu">
-            {#each supportedLanguages as code}
-              <li>
-                <button
-                  type="button"
-                  class="locale-option"
-                  role="option"
-                  aria-selected={$languageStore === code}
-                  on:click={() => selectLanguage(code)}
-                >
-                  <span>{LANGUAGE_LABELS[code] ?? code}</span>
-                  <span class="locale-code">{code}</span>
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {/if}
-      </div>
+      {#if isMenuOpen}
+        <ul class="locale-menu" role="listbox" aria-label="Language menu">
+          {#each supportedLanguages as code}
+            <li>
+              <button
+                type="button"
+                class="locale-option"
+                role="option"
+                aria-selected={$languageStore === code}
+                on:click={() => selectLanguage(code)}
+              >
+                <span>{LANGUAGE_LABELS[code] ?? code}</span>
+                <span class="locale-code">{code}</span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </div>
     </div>
   </header>
   <slot />
@@ -229,7 +241,7 @@
   :global(body) {
     margin: 0;
     padding: 0;
-    font-family: "Palatino", serif;
+    font-family: "Merriweather", "PT Serif", "Noto Serif", serif;
     background: var(--bg);
     color: var(--text);
     transition: background 0.3s ease, color 0.3s ease;
@@ -259,18 +271,17 @@
     width: 2.2rem;
     height: 2.2rem;
     border: none;
-    border-radius: 50%;
-    background: var(--bg-card);
+    border-radius: 0.5rem;
+    background: transparent;
     color: var(--text);
     cursor: pointer;
-    box-shadow: 0 1px 4px var(--shadow);
-    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-    margin-right: 0.5rem;
+    transition: background 0.2s ease, color 0.2s ease;
     flex-shrink: 0;
   }
 
   .theme-toggle-btn:hover {
-    box-shadow: 0 2px 8px var(--shadow-hover);
+    background: var(--text);
+    color: var(--bg);
   }
 
   .theme-toggle-btn:focus-visible {
@@ -286,18 +297,56 @@
     box-sizing: border-box;
   }
 
-  .nav-section {
-    flex: 1;
-  }
-
-  .nav-center {
-    text-align: center;
-  }
-
-  .nav-right {
+  .page-nav {
     display: flex;
-    justify-content: flex-end;
-    position: relative;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 720px;
+    margin: 2rem auto 0;
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .nav-logo-img {
+    height: 3rem;
+    width: auto;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .nav-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.2s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    opacity: 1;
+  }
+
+  .nav-link:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
   }
 
   .locale-picker {
