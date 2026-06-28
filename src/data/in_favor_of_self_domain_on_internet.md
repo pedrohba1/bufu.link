@@ -2,6 +2,8 @@
 title: "In Favor of Self Domain on the Internet"
 slug: "in-favor-of-self-domain-on-internet"
 date: "2024-03-08"
+tags:
+  - notebook
 excerpt: "saudosims of an age I've barely lived and yet another nerd telling everyone they are doing the internet wrong"
 ---
 

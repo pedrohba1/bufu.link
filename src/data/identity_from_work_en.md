@@ -3,7 +3,7 @@ title: Stripping identity from work, from what we "do"
 slug: stripping-ideintity-from-work
 date: 2026-03-20
 tags:
-  - self-reflection
+  - thoughts
 language: english
 excerpt: Why so much identity with the profession anyways?
 ---

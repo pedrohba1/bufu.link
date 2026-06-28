@@ -3,7 +3,7 @@ title: desvinculando a identidade da profissão, do que “fazemos”
 slug: stripping-identity-from-work
 date: 2026-03-20
 tags:
-  - auto-reflexão
+  - thoughts
 language: pt
 excerpt: Qual o motivo de ter todo esse apego com a profissão?
 ---
