@@ -12,8 +12,7 @@
       height="400"
       fetchpriority="high"
       alt="Frog avatar representing the Homelab"
-      class="invert-dark mx-auto mb-10 h-auto w-full max-w-[480px]"
-      style="margin-top: 5rem;"
+      class="invert-dark mx-auto my-20 h-auto w-full max-w-[480px]"
     />
 
     <h1 class="text-4xl sm:text-5xl leading-tight">
@@ -29,6 +28,15 @@
       source software, music, and computer science wizardry to self-hosting
       experiments and whatever else I feel like tinkering with at the time.
     </p>
+    <div class="mt-4 text-center">
+      <a href="/rss.xml" class="rss-link" aria-label="RSS Feed">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+          <circle cx="6.18" cy="17.82" r="2.18"/>
+          <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/>
+        </svg>
+        RSS Feed
+      </a>
+    </div>
   </section>
 
   <section class="mx-auto mt-24 mb-24 max-w-[35rem]">
@@ -37,6 +45,22 @@
 </div>
 
 <style>
+  .rss-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--link, #0056b3);
+    text-decoration: none;
+    opacity: 0.85;
+    transition: opacity 0.2s ease;
+  }
+
+  .rss-link:hover {
+    opacity: 1;
+  }
+
   .sr-only {
     position: absolute;
     width: 1px;

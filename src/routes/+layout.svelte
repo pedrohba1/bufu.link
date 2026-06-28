@@ -107,8 +107,8 @@
   $: themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 </script>
 
-<div class="page-shell pt-8">
-  <header class="page-nav pt-8">
+<div class="page-shell">
+  <header class="page-nav">
     <a href="/" class="nav-logo" aria-label="Home">
       <img src="casinha.svg" alt="" class="nav-logo-img invert-dark" />
     </a>
@@ -302,7 +302,7 @@
     align-items: center;
     justify-content: space-between;
     max-width: 720px;
-    margin: 2rem auto 0;
+    margin: 0 auto 0;
   }
 
   .nav-actions {
