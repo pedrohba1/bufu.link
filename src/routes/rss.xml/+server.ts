@@ -1,31 +1,34 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { getArticles } from '$lib/server/articles';
+import { getArticles, getArticle } from '$lib/server/articles';
 
 export const GET: RequestHandler = async () => {
-	const articles = getArticles(undefined, 'en');
+	const articleSummaries = getArticles(undefined, 'en');
 
-	const items = articles
-		.map(
-			(article) => `
+	const items = await Promise.all(
+		articleSummaries.map(async (summary) => {
+			const article = await getArticle(summary.slug);
+			const htmlContent = article?.html ?? '';
+			return `
     <item>
-      <title>${escapeXml(article.title)}</title>
-      <link>https://bufu.link/articles/${article.slug}</link>
-      <guid>https://bufu.link/articles/${article.slug}</guid>
-      <pubDate>${new Date(article.date).toUTCString()}</pubDate>
-      ${article.excerpt ? `<description>${escapeXml(article.excerpt)}</description>` : ''}
-    </item>`
-		)
-		.join('');
+      <title>${escapeXml(summary.title)}</title>
+      <link>https://bufu.link/articles/${summary.slug}</link>
+      <guid>https://bufu.link/articles/${summary.slug}</guid>
+      <pubDate>${new Date(summary.date).toUTCString()}</pubDate>
+      ${summary.excerpt ? `<description>${escapeXml(summary.excerpt)}</description>` : ''}
+      <content:encoded><![CDATA[${htmlContent}]]></content:encoded>
+    </item>`;
+		})
+	);
 
 	const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>The Pond</title>
     <link>https://bufu.link</link>
     <description>Articles on open source software, music, self-hosting, and computer science wizardry</description>
     <language>en</language>
     <atom:link href="https://bufu.link/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>${items}
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>${items.join('')}
   </channel>
 </rss>`;
 
