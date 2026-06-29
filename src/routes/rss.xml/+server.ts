@@ -27,6 +27,11 @@ export const GET: RequestHandler = async () => {
     <link>https://bufu.link</link>
     <description>Articles on open source software, music, self-hosting, and computer science wizardry</description>
     <language>en</language>
+    <image>
+      <url>https://bufu.link/favicon-32x32.png</url>
+      <title>The Pond</title>
+      <link>https://bufu.link</link>
+    </image>
     <atom:link href="https://bufu.link/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>${items.join('')}
   </channel>
