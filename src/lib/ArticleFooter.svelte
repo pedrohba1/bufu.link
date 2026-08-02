@@ -7,6 +7,7 @@
     class="invert-dark"
   />
   <p>The frog does not wash it's own feet</p>
+  <p class="copyright">© 2026 Pedro Bufulin · An IndieWeb Webring 🕸💍 → <a href="https://iheartrss.com/" target="_blank" rel="noopener">I ♥ RSS</a></p>
 </footer>
 
 <style>
@@ -17,6 +18,16 @@
     flex-direction: column;
     align-items: center;
     gap: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .article-footer p {
+    margin: 0;
+  }
+  .copyright {
+    font-size: 0.8rem;
+  }
+  .copyright a {
     color: var(--text-muted);
   }
 
