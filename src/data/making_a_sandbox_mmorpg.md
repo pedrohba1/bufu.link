@@ -5,6 +5,7 @@ tags:
   - dev
   - mmoltrpg
 excerpt: Somewhere in between dwarf fortress and runescape
+date: "2026-08-01"
 title: Making the sandbox MMORPG that I always wanted
 language: english
 ---
