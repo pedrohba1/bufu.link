@@ -7,7 +7,7 @@
     class="invert-dark"
   />
   <p>The frog does not wash it's own feet</p>
-  <p class="copyright">© 2026 Pedro Bufulin · An IndieWeb Webring 🕸💍 → <a href="https://iheartrss.com/" target="_blank" rel="noopener">I ♥ RSS</a></p>
+  <p class="copyright">© 2026 Pedro Bufulin · An IndieWeb Webring 🕸💍 → <a href="https://xn--sr8hvo.ws/" target="_blank" rel="noopener">Join the ring</a></p>
 </footer>
 
 <style>
