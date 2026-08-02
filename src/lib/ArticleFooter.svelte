@@ -7,7 +7,12 @@
     class="invert-dark"
   />
   <p>The frog does not wash it's own feet</p>
-  <p class="copyright">© 2026 Pedro Bufulin · An IndieWeb Webring 🕸💍 → <a href="https://xn--sr8hvo.ws/" target="_blank" rel="noopener">Join the ring</a> · I ♥ RSS → <a href="https://iheartrss.com/" target="_blank" rel="noopener">I ♥ RSS</a></p>
+  <div class="webring-bar">
+    <a href="https://xn--sr8hvo.ws/previous">←</a>
+    <span>An <a href="https://xn--sr8hvo.ws">IndieWeb Webring</a> 🕸💍</span>
+    <a href="https://xn--sr8hvo.ws/next">→</a>
+  </div>
+  <p class="copyright">© 2026 Pedro Bufulin · I ♥ RSS → <a href="https://iheartrss.com/" target="_blank" rel="noopener">I ♥ RSS</a></p>
 </footer>
 
 <style>
@@ -29,6 +34,20 @@
   }
   .copyright a {
     color: var(--text-muted);
+  }
+  .webring-bar {
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    opacity: 0.65;
+  }
+  .webring-bar a {
+    color: var(--link);
+    text-decoration: none;
+  }
+  .webring-bar a:hover {
+    text-decoration: underline;
   }
 
   .article-footer img {

@@ -2,6 +2,11 @@
   <img src="snake.svg" alt="" class="invert-dark about-logo" />
   <h1>About</h1>
   <p class="opacity-75">Coming soon.</p>
+
+  <div class="h-card p-author" style="display: none;">
+    <img class="u-photo" src="/frog_with_frens.svg" alt="Frog avatar" width="100" height="100">
+    <a href="https://bufu.link" class="p-name p-card-heading">Pedro Bufulin</a>
+  </div>
 </div>
 
 <style>
