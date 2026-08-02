@@ -21,6 +21,10 @@
   }
 
   .article-footer img {
+    filter: brightness(0.95) invert(0.88) hue-rotate(180deg) sepia(0.35) saturate(1.2);
+  }
+
+  [data-theme="light"] .article-footer img {
     filter: brightness(0.95);
   }
 </style>

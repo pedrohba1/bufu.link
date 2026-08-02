@@ -14,17 +14,7 @@
 
   const setThemeAttr = (value: Theme) => {
     if (typeof document === "undefined") return;
-    if (document.body) {
-      document.body.setAttribute("data-theme", value);
-    } else {
-      document.addEventListener(
-        "DOMContentLoaded",
-        () => {
-          document.body?.setAttribute("data-theme", value);
-        },
-        { once: true },
-      );
-    }
+    document.documentElement.setAttribute("data-theme", value);
   };
 
   const getStoredTheme = (): Theme | null => {
@@ -282,21 +272,6 @@
 
 <style>
   :global(:root) {
-    --bg: #fcf9f3;
-    --bg-card: #fffdfa;
-    --text: #1c170c;
-    --link: #0056b3;
-    --text-muted: rgba(28, 23, 12, 0.75);
-    --shadow: rgba(0, 0, 0, 0.1);
-    --shadow-hover: rgba(0, 0, 0, 0.18);
-    --border: rgba(28, 23, 12, 0.12);
-    --input-border: #d1d5db;
-    --btn-bg: #111827;
-    --btn-text: white;
-    --error: #b91c1c;
-  }
-
-  :global(body[data-theme="dark"]) {
     --bg: #1d2021;
     --bg-card: #282828;
     --text: #d4be98;
@@ -309,6 +284,21 @@
     --btn-bg: #7daea3;
     --btn-text: #1d2021;
     --error: #ea6962;
+  }
+
+  :global([data-theme="light"]) {
+    --bg: #fcf9f3;
+    --bg-card: #fffdfa;
+    --text: #1c170c;
+    --link: #0056b3;
+    --text-muted: rgba(28, 23, 12, 0.75);
+    --shadow: rgba(0, 0, 0, 0.1);
+    --shadow-hover: rgba(0, 0, 0, 0.18);
+    --border: rgba(28, 23, 12, 0.12);
+    --input-border: #d1d5db;
+    --btn-bg: #111827;
+    --btn-text: white;
+    --error: #b91c1c;
   }
 
   :global(body) {
@@ -326,7 +316,7 @@
     transition: color 0.15s ease;
   }
 
-  :global(body[data-theme="dark"] .invert-dark) {
+  :global([data-theme="dark"] .invert-dark) {
     filter: invert(0.88) hue-rotate(180deg) sepia(0.35) saturate(1.2);
   }
 

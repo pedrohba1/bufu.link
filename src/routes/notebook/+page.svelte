@@ -2,31 +2,14 @@
   import { onMount } from "svelte";
   import { languageStore } from "$lib/stores/language";
 
-  type Article = {
-    slug: string;
-    title: string;
-    date: string;
-    excerpt?: string;
-    language?: string;
-  };
-
-  let articles: Article[] = [];
-  let techArticles: Article[] = [];
+  let techArticles: any[] = [];
   let loading = true;
-  let currentLanguage = "en";
 
   const formatDate = (value: string) =>
     new Date(value).toLocaleDateString(undefined, {
       month: "long",
       year: "numeric",
     });
-
-  const buildUrl = (language: string) => {
-    const params = new URLSearchParams();
-    params.set("language", language);
-    params.set("tag", "notebook");
-    return `/api/articles?${params.toString()}`;
-  };
 
   const buildTechUrl = (language: string) => {
     const params = new URLSearchParams();
@@ -35,37 +18,18 @@
     return `/api/articles?${params.toString()}`;
   };
 
-  const fetchArticles = async (language: string) => {
-    loading = true;
-    try {
-      const res = await fetch(buildUrl(language));
-      if (res.ok) {
-        articles = await res.json();
-      }
-    } catch {
-      // ignore
-    } finally {
-      loading = false;
-    }
-  };
-
-  const fetchTechArticles = async (language: string) => {
-    try {
-      const res = await fetch(buildTechUrl(language));
-      if (res.ok) {
-        techArticles = await res.json();
-      }
-    } catch {
-      // ignore
-    }
-  };
-
   onMount(() => {
-    const unsubscribe = languageStore.subscribe((value) => {
-      if (currentLanguage === value && articles.length > 0) return;
-      currentLanguage = value;
-      fetchArticles(value);
-      fetchTechArticles(value);
+    const unsubscribe = languageStore.subscribe((lang) => {
+      loading = true;
+      fetch(buildTechUrl(lang)).then((res) => {
+        if (res.ok) {
+          return res.json();
+        }
+        return [];
+      }).then((data) => {
+        techArticles = data;
+        loading = false;
+      });
     });
     return unsubscribe;
   });
@@ -73,25 +37,13 @@
 
 <div class="notebook-page">
   <h1>Notebook</h1>
-  {#if loading}
-    <p class="opacity-75">Loading…</p>
-  {:else if articles.length === 0}
-    <p class="opacity-75">No notebook articles yet.</p>
-  {:else}
-    <ul class="article-list">
-      {#each articles as article}
-        <li>
-          <a href="/articles/{article.slug}">{article.title}</a>
-          {#if article.date}
-            <span class="date">{formatDate(article.date)}</span>
-          {/if}
-          {#if article.excerpt}
-            <p class="excerpt">{article.excerpt}</p>
-          {/if}
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <p class="intro-text">
+    {#if $languageStore === 'pt'}
+      Este é o meu próprio diário, onde anoto coisas técnicas que estão ocorrendo. É principalmente sobre computadores. Vai direto para "pensamentos" se você veio aqui para as divagações aleatórias e esotéricas.
+    {:else}
+      This is my own notebook, where I take notes on technical stuff that are in the making. It is mostly on things related to computers. Skip to "thoughts" if you are here for the esoterical random yapping.
+    {/if}
+  </p>
 </div>
 
 <div class="wizzardry-section">
@@ -135,33 +87,12 @@
     padding: 2rem 1rem;
   }
   h1 {
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
   }
-  .article-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  .article-list li {
-    padding: 1.25rem 0;
-  }
-  .article-list a {
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    color: var(--text);
-  }
-  .date {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.9rem;
-    font-style: italic;
-    opacity: 0.75;
-  }
-  .excerpt {
-    margin-top: 0.5rem;
-    opacity: 0.8;
-    line-height: 1.55;
+  .intro-text {
+    margin-bottom: 2.5rem;
+    line-height: 1.7;
+    opacity: 0.85;
   }
   .wizzardry-section {
     margin-top: 3rem;
