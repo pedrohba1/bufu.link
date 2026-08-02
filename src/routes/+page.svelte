@@ -42,6 +42,11 @@
   <section class="mx-auto mt-24 mb-24 max-w-[35rem]">
     <LatestArticles />
   </section>
+
+  <div class="h-card" style="display:none;">
+    <img class="u-photo" src="/frog_with_frens.svg" alt="" width="100" height="100">
+    <a class="p-name u-url" href="https://bufu.link/" rel="me">Pedro Bufulin</a>
+  </div>
 </div>
 
 <style>
