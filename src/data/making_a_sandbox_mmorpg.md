@@ -6,6 +6,7 @@ tags:
   - mmoltrpg
 excerpt: Somewhere in between dwarf fortress and runescape
 title: Making a sandbox MMORPG
+date: 2026-08-01
 language: english
 ---
 I've always tried building games. In fact, my original interest in getting into computer science was, naively, making games. It is usually a heavy pain making them though, there are many layers to it and refining it all can take a lot of time. game assets, audio and video, logic, balancing issues... but I think it is worth a regular attempt of making it.  
