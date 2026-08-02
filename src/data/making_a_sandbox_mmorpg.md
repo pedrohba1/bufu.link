@@ -64,7 +64,9 @@ I built a basic scene, with items, resources, monsters and characters inside it.
 
 The main basic interactions for the game: movement, (with A* pathfinding), combat, inventory. Interactions like talking, picking items, gathering resources, inspect and examine. 
 
-I also made this little guy:![[default_character_iter_v0.1.1.png]]
+I also made this little guy:
+
+![default_character_iter_v0.1.1](/default_character_iter_v0.1.1.png)
 
 He is 64x64 that is why he is so small, he will be bigger in the actual game.
 
