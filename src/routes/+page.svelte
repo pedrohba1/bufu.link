@@ -46,6 +46,9 @@
   <div class="h-card" style="display:none;">
     <img class="u-photo" src="/frog_with_frens.svg" alt="" width="100" height="100">
     <a class="p-name u-url" href="https://bufu.link/" rel="me">Pedro Bufulin</a>
+    <span class="p-note">This is my own plot of internet land where I cover everything from open source software, music, and computer science wizardry to self-hosting experiments and whatever else I feel like tinkering with at the time.</span>
+    <a class="u-email" href="mailto:pedro@bufu.link">pedro@bufu.link</a>
+    <a class="p-url u-url" href="https://github.com/pedrohba1" rel="me">GitHub</a>
   </div>
 </div>
 
