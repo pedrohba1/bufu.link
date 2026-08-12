@@ -1,5 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
 import { getArticles, getArticle } from '$lib/server/articles';
+import { escapeXml } from '$lib/server/feeds/utils';
 
 export const GET: RequestHandler = async () => {
 	const articleSummaries = getArticles(undefined, 'en');
@@ -45,11 +46,3 @@ export const GET: RequestHandler = async () => {
 	});
 };
 
-function escapeXml(str: string): string {
-	return str
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&apos;');
-}
