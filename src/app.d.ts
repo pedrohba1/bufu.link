@@ -5,8 +5,9 @@ declare global {
 	namespace App {
 		interface Platform {
 			env?: {
-				COMMENTS_DB?: import('$lib/server/comments').D1Database;
+				DB?: import('$lib/server/comments').D1Database;
 				COMMENT_IP_PEPPER?: string;
+				ADMIN_SECRET?: string;
 			};
 		}
 	}

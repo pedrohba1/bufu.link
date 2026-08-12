@@ -9,7 +9,7 @@ npm run dev
 
 ## Comment system (Cloudflare + D1)
 
-This project now supports article comments with these rules:
+This project supports article comments with these rules:
 
 - comments are enabled on all articles
 - email is optional
@@ -21,42 +21,34 @@ This project now supports article comments with these rules:
 In Cloudflare (Workers/Pages), configure:
 
 1. **D1 binding**
-   - Binding name: `COMMENTS_DB`
+   - Binding name: `DB`
    - Value: your D1 database
 
-2. **Secret**
-   - Name: `COMMENT_IP_PEPPER`
-   - Value: a long random secret (used to hash IP addresses before storage)
+2. **Secrets**
+   - `COMMENT_IP_PEPPER` — a long random secret (used to hash IP addresses before storage)
+   - `ADMIN_SECRET` — secret for authenticating admin API requests
 
 No external API keys are required for comments.
 
-### Do I put `COMMENTS_DB` in `.env`?
+### Do I put `DB` in `.env`?
 
 Short answer: **no** for production Cloudflare deploys.
 
-- `COMMENTS_DB` is a **Cloudflare binding** (an object), so it must be configured in Cloudflare/Wrangler, not as a plain string in `.env`.
-- `COMMENT_IP_PEPPER` is a **secret string**, so it can be configured as a Cloudflare secret, and for local non-Cloudflare runs you can place it in `.env` as `COMMENT_IP_PEPPER=...`.
+- `DB` is a **Cloudflare binding** (an object), so it must be configured in Cloudflare/Wrangler, not as a plain string in `.env`.
+- `COMMENT_IP_PEPPER` and `ADMIN_SECRET` are **secret strings**, so they can be configured as Cloudflare secrets, and for local non-Cloudflare runs you can place them in `.env`.
 
 ### D1 schema
 
-Apply this SQL to your D1 database:
+Migrations are stored in `migrations/` and applied with:
 
-```sql
-CREATE TABLE IF NOT EXISTS comments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  article_slug TEXT NOT NULL,
-  author_name TEXT NOT NULL,
-  email TEXT,
-  body TEXT NOT NULL,
-  ip_hash TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
-);
+```sh
+npx wrangler d1 migrations apply bufulink_landing --remote
+```
 
-CREATE INDEX IF NOT EXISTS idx_comments_article_created_at
-  ON comments(article_slug, created_at);
+For local development:
 
-CREATE INDEX IF NOT EXISTS idx_comments_ip_created_at
-  ON comments(ip_hash, created_at);
+```sh
+npx wrangler d1 migrations apply bufulink_landing --local
 ```
 
 ### API routes
@@ -86,40 +78,39 @@ If you already created the database, link it like this:
 npx wrangler d1 list
 ```
 
-2. Add a D1 binding named `COMMENTS_DB`
+2. Add a D1 binding named `DB`
 
 For **Workers** (`wrangler.toml`):
 
 ```toml
 [[d1_databases]]
-binding = "COMMENTS_DB"
+binding = "DB"
 database_name = "<YOUR_DB_NAME>"
 database_id = "<YOUR_DATABASE_ID>"
+migrations_dir = "migrations"
 ```
 
 For **Pages** (`wrangler.toml`):
 
 ```toml
 [[env.production.d1_databases]]
-binding = "COMMENTS_DB"
+binding = "DB"
 database_name = "<YOUR_DB_NAME>"
 database_id = "<YOUR_DATABASE_ID>"
 ```
 
-3. Set the IP pepper secret
+3. Set secrets
 
 ```sh
 npx wrangler secret put COMMENT_IP_PEPPER
+npx wrangler secret put ADMIN_SECRET
 ```
 
-4. Apply schema
+4. Apply migrations
 
 ```sh
-npx wrangler d1 execute <YOUR_DB_NAME> --remote --file=./schema.sql
+npx wrangler d1 migrations apply <YOUR_DB_NAME> --remote
 ```
-
-(Or paste the SQL from this README into the Cloudflare D1 SQL console.)
-
 
 ### Worker deploy entrypoint
 
@@ -130,8 +121,6 @@ This repo deploys with `wrangler versions upload` using:
 
 `worker.js` bridges the SvelteKit server output from `build/server/*` to Cloudflare's `fetch` runtime and forwards static files via the `ASSETS` binding (mapping `/` to `/index.html` and client assets to `/client/*`).
 
-
-
 The build script also copies `build/prerendered/index.html` to `build/index.html`. This prevents Cloudflare static hosting from incorrectly exposing `/prerendered/` as the site root when no top-level `index.html` is present.
 
 Build + deploy:
@@ -140,4 +129,3 @@ Build + deploy:
 npm run build
 npx wrangler versions upload
 ```
-

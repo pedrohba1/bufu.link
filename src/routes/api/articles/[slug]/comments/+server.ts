@@ -10,13 +10,13 @@ import {
 import { getArticle } from '$lib/server/articles';
 
 const MISSING_DB_MESSAGE =
-	'Comments database is not configured. Add a D1 binding named COMMENTS_DB.';
+	'Database is not configured. Add a D1 binding named DB.';
 
 const getErrorMessage = (cause: unknown) =>
 	cause instanceof Error ? cause.message : String(cause);
 
 const getDbFromPlatform = (platform: App.Platform | undefined) => {
-	const db = platform?.env?.COMMENTS_DB;
+	const db = platform?.env?.DB;
 	if (!db) throw error(500, MISSING_DB_MESSAGE);
 	return db;
 };

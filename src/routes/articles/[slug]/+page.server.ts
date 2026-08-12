@@ -10,9 +10,9 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 	if (!article) throw error(404, 'Article not found');
 
 	let comments: CommentRecord[] = [];
-	if (platform?.env?.COMMENTS_DB) {
+	if (platform?.env?.DB) {
 		try {
-			comments = await listCommentsByArticle(platform.env.COMMENTS_DB, slug, 500);
+			comments = await listCommentsByArticle(platform.env.DB, slug, 500);
 		} catch (cause) {
 			console.error('Failed to load comments for article', { slug, cause });
 		}

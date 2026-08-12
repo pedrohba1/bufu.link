@@ -7,11 +7,12 @@ compatibility_flags = ["nodejs_compat"]
 directory = "./build"
 binding = "ASSETS"
 
-# D1 binding used by comments API code (platform.env.COMMENTS_DB)
 [[d1_databases]]
-binding = "COMMENTS_DB"
+binding = "DB"
 database_name = "bufulink_landing"
 database_id = "d62be161-37da-4047-9f54-e01d56263f78"
+migrations_dir = "migrations"
 
 # Set with: npx wrangler secret put COMMENT_IP_PEPPER
+# Set with: npx wrangler secret put ADMIN_SECRET
 # (do not hardcode secrets in this file)
