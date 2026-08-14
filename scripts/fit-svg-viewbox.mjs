@@ -1,5 +1,27 @@
 #!/usr/bin/env node
 
+/**
+ * Recalculate an SVG's `viewBox`, `width`, and `height` to tightly fit
+ * its `<path>` elements.
+ *
+ * SVGs exported from design tools or PDF converters often carry excess
+ * whitespace or mismatched viewBox dimensions. This script walks every
+ * `<path>`, resolves inherited transforms, computes the bounding box
+ * of each path via `svg-path-bounds`, and takes the union of all bounds.
+ * The resulting box (plus optional padding) replaces the SVG's
+ * `viewBox`, `width`, and `height` attributes so the artwork is cropped
+ * to its actual content.
+ *
+ * Usage:
+ *   node scripts/fit-svg-viewbox.mjs [options] <svg...>
+ *
+ * Options:
+ *   -p, --padding <value>   Add padding (in SVG units) around detected bounds (default: 0)
+ *       --precision <int>   Decimal places to keep when writing numbers (default: 4)
+ *       --dry-run           Print the computed viewBox without modifying files
+ *   -h, --help              Show this help message
+ */
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import process from 'node:process';
