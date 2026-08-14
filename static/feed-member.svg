@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="36" viewBox="0 0 120 36" role="img" aria-label="Member of The Pond">
+  <rect width="120" height="36" rx="6" fill="#1d2021" stroke="#7daea3" stroke-width="1.5"/>
+  <circle cx="14" cy="18" r="6" fill="#7daea3"/>
+  <path d="M11 16.5c0-1.4 1.1-2.5 2.5-2.5S16 15.1 16 16.5c0 .8-.4 1.5-1 2v1.5h-1v-1h-1v1h-1v-1.5c-.6-.5-1-1.2-1-2z" fill="#1d2021"/>
+  <text x="26" y="22" font-family="serif" font-size="11" font-weight="700" fill="#d4be98" letter-spacing="0.3">The Pond</text>
+  <text x="80" y="22" font-family="serif" font-size="8" font-weight="600" fill="#7daea3" letter-spacing="0.5">MEMBER</text>
+</svg>

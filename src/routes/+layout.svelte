@@ -7,6 +7,7 @@
   const NAV_LINKS = [
     { href: "/notebook", label: "Notebook" },
     { href: "/thoughts", label: "Thoughts" },
+    { href: "/feeds", label: "Feeds" },
     { href: "/about", label: "About" },
   ];
 
