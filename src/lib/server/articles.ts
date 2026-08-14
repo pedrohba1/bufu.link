@@ -10,6 +10,8 @@ export type ArticleFrontmatter = {
 	language?: string;
 	slug?: string;
 	tags?: string[];
+	sourceUrl?: string;
+	sourceTitle?: string;
 };
 
 export type ArticleSummary = ArticleFrontmatter & {
@@ -47,6 +49,8 @@ const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 		author: metadata.author,
 		language,
 		tags: metadata.tags ?? [],
+		sourceUrl: metadata.sourceUrl,
+		sourceTitle: metadata.sourceTitle,
 		module: mod
 	};
 };
