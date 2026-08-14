@@ -9,6 +9,9 @@ export const GET: RequestHandler = async () => {
 		articleSummaries.map(async (summary) => {
 			const article = await getArticle(summary.slug);
 			const htmlContent = article?.html ?? '';
+			const sourceTag = summary.sourceUrl
+				? `<source:source url="${escapeXml(summary.sourceUrl)}"${summary.sourceTitle ? ` title="${escapeXml(summary.sourceTitle)}"` : ''}/>`
+				: '';
 			return `
     <item>
       <title>${escapeXml(summary.title)}</title>
@@ -17,6 +20,7 @@ export const GET: RequestHandler = async () => {
       <pubDate>${new Date(summary.date).toUTCString()}</pubDate>
       ${summary.excerpt ? `<description>${escapeXml(summary.excerpt)}</description>` : ''}
       <content:encoded><![CDATA[${htmlContent}]]></content:encoded>
+      ${sourceTag}
     </item>`;
 		})
 	);
