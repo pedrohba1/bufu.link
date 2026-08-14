@@ -10,6 +10,8 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "pdf:svgs": "node scripts/pdfs-to-svgs.mjs"
   },
   "devDependencies": {
@@ -29,7 +31,8 @@
     "svgpath": "^2.6.0",
     "tailwindcss": "^4.2.1",
     "typescript": "^5.9.3",
-    "vite": "^7.2.2"
+    "vite": "^7.2.2",
+    "vitest": "^4.1.10"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
