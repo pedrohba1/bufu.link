@@ -1,31 +1,15 @@
 import type { PageServerLoad } from './$types';
 import type { FeedMember } from '$lib/server/feeds/types';
 import type { D1Database } from '$lib/server/comments';
-import { getArticles } from '$lib/server/articles';
 
 export const load: PageServerLoad = async ({ platform }) => {
-	const republished = getArticles()
-		.filter((article) => Boolean(article.sourceUrl) || Boolean(article.sourceTitle))
-		.map(({ slug, title, date, excerpt, author, language, tags, sourceUrl, sourceTitle }) => ({
-			slug,
-			title,
-			date,
-			excerpt,
-			author,
-			language,
-			tags,
-			sourceUrl,
-			sourceTitle
-		}));
-
 	const db = platform?.env?.DB as D1Database | undefined;
 
 	if (!db) {
 		return {
 			members: [],
 			total: 0,
-			dbAvailable: false,
-			republished
+			dbAvailable: false
 		};
 	}
 
@@ -67,7 +51,6 @@ export const load: PageServerLoad = async ({ platform }) => {
 			pending: countResult?.pending ?? 0,
 			badge_missing: countResult?.badge_missing ?? 0
 		},
-		dbAvailable: true,
-		republished
+		dbAvailable: true
 	};
 };
