@@ -56,6 +56,10 @@ export const sanitizeCommentInput = (input: {
 	const emailRaw = typeof input.email === 'string' ? input.email.trim() : '';
 	const body = typeof input.body === 'string' ? input.body.trim() : '';
 
+	if (authorName.length > 120) {
+		throw new Error('Author name is too long (max 120 characters).');
+	}
+
 	if (!body) {
 		throw new Error('Comment body is required.');
 	}
