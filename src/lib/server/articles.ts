@@ -10,8 +10,6 @@ export type ArticleFrontmatter = {
 	language?: string;
 	slug?: string;
 	tags?: string[];
-	sourceUrl?: string;
-	sourceTitle?: string;
 };
 
 export type ArticleSummary = ArticleFrontmatter & {
@@ -26,9 +24,15 @@ type MarkdownModule = {
 
 type ArticleRecord = ArticleSummary & {
 	module: MarkdownModule;
+	markdownBody: string;
 };
 
 const markdownModules = import.meta.glob('@src/data/*.md', { eager: true });
+const rawMarkdownModules = import.meta.glob('@src/data/*.md', {
+	eager: true,
+	query: '?raw',
+	import: 'default'
+}) as Record<string, string>;
 
 const slugFromPath = (filepath: string) =>
 	filepath
@@ -36,11 +40,17 @@ const slugFromPath = (filepath: string) =>
 		.pop()
 		?.replace(/\.md$/, '') ?? '';
 
+const stripFrontmatter = (raw: string): string => {
+	const match = raw.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/);
+	return match ? raw.slice(match[0].length) : raw;
+};
+
 const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 	const fallbackSlug = slugFromPath(filepath);
 	const metadata = mod.metadata ?? {};
 	const slug = metadata.slug ?? fallbackSlug;
 	const language = normalizeLanguage(metadata.language) ?? 'en';
+	const raw = rawMarkdownModules[filepath] ?? '';
 	return {
 		slug,
 		title: metadata.title ?? slug,
@@ -49,9 +59,8 @@ const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 		author: metadata.author,
 		language,
 		tags: metadata.tags ?? [],
-		sourceUrl: metadata.sourceUrl,
-		sourceTitle: metadata.sourceTitle,
-		module: mod
+		module: mod,
+		markdownBody: stripFrontmatter(raw)
 	};
 };
 
@@ -77,7 +86,9 @@ export const getArticles = (limit?: number, language?: string, tag?: string): Ar
 	return sorted;
 };
 
-export const getArticle = async (slug: string): Promise<(ArticleSummary & { html: string }) | null> => {
+export const getArticle = async (
+	slug: string
+): Promise<(ArticleSummary & { html: string; markdownBody: string }) | null> => {
 	const record = articleRecords.find((entry) => entry.slug === slug);
 	if (!record) return null;
 	const rendered = await render(record.module.default, {});
@@ -89,6 +100,7 @@ export const getArticle = async (slug: string): Promise<(ArticleSummary & { html
 		author: record.author,
 		language: record.language,
 		tags: record.tags,
-		html: rendered.html
+		html: rendered.html,
+		markdownBody: record.markdownBody
 	};
 };
