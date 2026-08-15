@@ -5,7 +5,6 @@ import { escapeXml } from '$lib/server/feeds/utils';
 const SITE_URL = 'https://bufu.link';
 const FEED_URL = `${SITE_URL}/rss.xml`;
 const RPC2_URL = `${SITE_URL}/RPC2`;
-const OPML_URL = `${SITE_URL}/feeds/opml.xml`;
 
 export const GET: RequestHandler = async () => {
 	const articleSummaries = getArticles(undefined, 'en');
@@ -52,8 +51,6 @@ export const GET: RequestHandler = async () => {
     <source:cloud>${RPC2_URL}</source:cloud>
     <source:account service="github">pedrohba1</source:account>
     <source:account service="email">pedro@bufu.link</source:account>
-    <source:subscriptionList url="${OPML_URL}">follows</source:subscriptionList>
-    <source:blogroll>${OPML_URL}</source:blogroll>
     <source:localTime>${escapeXml(localTime)}</source:localTime>
     <lastBuildDate>${now.toUTCString()}</lastBuildDate>${items.join('')}
   </channel>

@@ -56,30 +56,5 @@ export default {
 		if (fallbackAsset) return fallbackAsset;
 
 		return response;
-	},
-
-	async scheduled(controller, env, ctx) {
-		ctx.waitUntil(
-			(async () => {
-				if (!serverInitialized) {
-					await server.init({ env });
-					serverInitialized = true;
-				}
-
-				const url = `https://bufu.link/api/internal/feeds/check?secret=${encodeURIComponent(env.ADMIN_SECRET || '')}`;
-				const request = new Request(url, { method: 'POST' });
-
-				try {
-					const response = await server.respond(request, {
-						platform: { env, context: ctx, caches: globalThis.caches, cf: {} },
-						getClientAddress: () => '127.0.0.1'
-					});
-					const body = await response.json();
-					console.log('[scheduled] Feed check result:', JSON.stringify(body));
-				} catch (cause) {
-					console.error('[scheduled] Feed check failed:', cause);
-				}
-			})()
-		);
 	}
 };

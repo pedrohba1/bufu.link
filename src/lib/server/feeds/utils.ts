@@ -1,5 +1,3 @@
-import { CHECK_INTERVALS, REMOVAL_RULES, type FeedStatus } from './types';
-
 export function escapeXml(str: string): string {
 	return str
 		.replace(/&/g, '&amp;')
@@ -7,32 +5,6 @@ export function escapeXml(str: string): string {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&apos;');
-}
-
-export function normalizeUrl(raw: string): string {
-	let url: URL;
-	try {
-		url = new URL(raw.trim());
-	} catch {
-		throw new Error(`Invalid URL: ${raw}`);
-	}
-
-	if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-		throw new Error(`Unsupported protocol: ${url.protocol}`);
-	}
-
-	url.hostname = url.hostname.toLowerCase();
-
-	if (url.pathname === '/' || url.pathname === '') {
-		url.pathname = '/';
-	}
-
-	url.hash = '';
-
-	const href = url.href;
-	return href.endsWith('/') && href.length > url.origin.length + 1
-		? href.slice(0, -1)
-		: href;
 }
 
 export function isPrivateAddress(hostname: string): boolean {
@@ -74,74 +46,6 @@ export function isSafeUrl(raw: string): boolean {
 	if (isPrivateAddress(url.hostname)) return false;
 
 	return true;
-}
-
-export function computeNextCheckAt(
-	status: FeedStatus,
-	failureCount: number,
-	now: Date = new Date()
-): string {
-	let hours: number;
-
-	switch (status) {
-		case 'pending':
-			hours = CHECK_INTERVALS.PENDING_HOURS;
-			break;
-		case 'healthy':
-			hours = jittered(
-				CHECK_INTERVALS.HEALTHY_MIN_HOURS,
-				CHECK_INTERVALS.HEALTHY_MAX_HOURS
-			);
-			break;
-		case 'failing':
-			if (failureCount <= 1) {
-				hours = CHECK_INTERVALS.FAILING_FIRST_HOURS;
-			} else if (failureCount <= 3) {
-				hours = CHECK_INTERVALS.FAILING_SECOND_HOURS;
-			} else {
-				hours = CHECK_INTERVALS.FAILING_DAILY_HOURS;
-			}
-			break;
-		case 'blocked':
-			hours = jittered(
-				CHECK_INTERVALS.BLOCKED_MIN_HOURS,
-				CHECK_INTERVALS.BLOCKED_MAX_HOURS
-			);
-			break;
-		case 'badge_missing':
-			hours = CHECK_INTERVALS.BADGE_MISSING_HOURS;
-			break;
-		default:
-			hours = CHECK_INTERVALS.HEALTHY_MAX_HOURS;
-	}
-
-	const next = new Date(now.getTime() + hours * 3600_000);
-	return next.toISOString();
-}
-
-function jittered(minHours: number, maxHours: number): number {
-	const range = maxHours - minHours;
-	return minHours + Math.random() * range;
-}
-
-export function shouldRemoveForFailures(
-	failureCount: number,
-	lastSuccessAt: string | null,
-	now: Date = new Date()
-): boolean {
-	if (!lastSuccessAt) return false;
-	const daysSinceSuccess = (now.getTime() - new Date(lastSuccessAt).getTime()) / (86400_000);
-	return daysSinceSuccess >= REMOVAL_RULES.MAX_FAILURE_DAYS && failureCount > 0;
-}
-
-export function shouldRemoveForMissingBadge(
-	badgeMissingSince: string | null,
-	badgePresent: number,
-	now: Date = new Date()
-): boolean {
-	if (!badgeMissingSince || badgePresent) return false;
-	const daysMissing = (now.getTime() - new Date(badgeMissingSince).getTime()) / (86400_000);
-	return daysMissing >= REMOVAL_RULES.BADGE_REMOVAL_DAYS;
 }
 
 export function isoNow(): string {
