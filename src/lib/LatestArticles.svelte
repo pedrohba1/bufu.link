@@ -1,6 +1,5 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { languageStore } from "$lib/stores/language";
 
   type Article = {
     slug: string;
@@ -8,13 +7,11 @@
     date: string;
     excerpt?: string;
     language?: string;
+    tags?: string[];
   };
-
-  export let limit = 5;
 
   let articles: Article[] = [];
   let loading = true;
-  let currentLanguage = "en";
 
   const formatDate = (value: string) =>
     new Date(value).toLocaleDateString(undefined, {
@@ -22,17 +19,12 @@
       year: "numeric",
     });
 
-  const buildUrl = (language: string) => {
-    const params = new URLSearchParams();
-    params.set("limit", String(limit));
-    params.set("language", language);
-    return `/api/articles?${params.toString()}`;
-  };
-
-  const fetchArticles = async (language: string) => {
+  const fetchArticles = async () => {
     loading = true;
     try {
-      const res = await fetch(buildUrl(language));
+      // Fetch all articles (no language filter) so the main page lists
+      // everything, including both MMORPG and #thoughts articles.
+      const res = await fetch(`/api/articles`);
       if (res.ok) {
         articles = await res.json();
       }
@@ -44,12 +36,7 @@
   };
 
   onMount(() => {
-    const unsubscribe = languageStore.subscribe((value) => {
-      if (currentLanguage === value && articles.length > 0) return;
-      currentLanguage = value;
-      fetchArticles(value);
-    });
-    return unsubscribe;
+    fetchArticles();
   });
 </script>
 
@@ -89,6 +76,14 @@
               {article.excerpt}
             </p>
           {/if}
+
+          {#if article.tags?.length}
+            <ul class="tag-list">
+              {#each article.tags as tag}
+                <li class="tag-pill">{tag}</li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -98,5 +93,24 @@
 <style>
   .latest-articles__list {
     padding-inline-start: 0;
+  }
+
+  .tag-list {
+    list-style: none;
+    margin: 0.75rem 0 1.25rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-pill {
+    list-style: none;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background: rgba(128, 128, 128, 0.22);
+    color: var(--text-muted);
   }
 </style>
