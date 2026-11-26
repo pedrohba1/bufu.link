@@ -1,14 +1,19 @@
 import adapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { mdsvex } from 'mdsvex';
-import { createHighlighter } from 'shiki';
+import { createHighlighter, createCssVariablesTheme } from 'shiki';
+
+// Code blocks are highlighted with CSS variables so each site (main vs /dev)
+// can style them with its own color scheme. The actual palette is defined in
+// the root layout (gruvbox) and the dev layout (github-dark).
+const cssVariablesTheme = createCssVariablesTheme();
 
 let hl = null;
 
 async function getHighlighter() {
 	if (!hl) {
 		hl = await createHighlighter({
-			themes: ['gruvbox-dark-medium'],
+			themes: [cssVariablesTheme],
 			langs: ['rust', 'javascript', 'typescript', 'html', 'css', 'json', 'markdown', 'yaml', 'python', 'bash']
 		});
 	}
@@ -28,7 +33,7 @@ const config = {
 					if (lang === 'rs') actualLang = 'rust';
 					const html = h.codeToHtml(code, {
 						lang: actualLang,
-						theme: 'gruvbox-dark-medium'
+						theme: 'css-variables'
 					});
 					return '{@html `' + html.replace(/`/g, '\\u0060') + '`}';
 				}

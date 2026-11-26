@@ -3,6 +3,7 @@
   import "../app.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
+  import { page } from "$app/stores";
 
   const NAV_LINKS = [
     { href: "/notebook", label: "Notebook" },
@@ -107,8 +108,13 @@
 
   $: themeIcon = theme === "dark" ? "sun" : "moon";
   $: themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+
+  $: isDev = $page.url.pathname.startsWith("/dev");
 </script>
 
+{#if isDev}
+  <slot />
+{:else}
 <div class="page-shell">
   <header class="page-nav">
     <a href="/" class="nav-logo" aria-label="Home">
@@ -269,6 +275,7 @@
 </div>
 <hr class="footer-divider" aria-hidden="true" />
 <ArticleFooter />
+{/if}
 
 <style>
   :global(:root) {
@@ -284,6 +291,22 @@
     --btn-bg: #7daea3;
     --btn-text: #1d2021;
     --error: #ea6962;
+
+    /* Code block highlighting — gruvbox (dark) for the main site */
+    --shiki-background: #282828;
+    --shiki-foreground: #ebdbb2;
+    --shiki-token-keyword: #fb4934;
+    --shiki-token-string: #b8bb26;
+    --shiki-token-string-expression: #b8bb26;
+    --shiki-token-comment: #928374;
+    --shiki-token-constant: #d3869b;
+    --shiki-token-function: #fabd2f;
+    --shiki-token-parameter: #83a598;
+    --shiki-token-punctuation: #a89984;
+    --shiki-token-link: #83a598;
+    --shiki-token-inserted: #b8bb26;
+    --shiki-token-deleted: #fb4934;
+    --shiki-token-changed: #fe8019;
   }
 
   :global([data-theme="light"]) {
@@ -299,6 +322,22 @@
     --btn-bg: #111827;
     --btn-text: white;
     --error: #b91c1c;
+
+    /* Code block highlighting — gruvbox (light) for the main site */
+    --shiki-background: #fbf1c7;
+    --shiki-foreground: #3c3836;
+    --shiki-token-keyword: #9d0006;
+    --shiki-token-string: #79740e;
+    --shiki-token-string-expression: #79740e;
+    --shiki-token-comment: #928374;
+    --shiki-token-constant: #8f3f71;
+    --shiki-token-function: #b57614;
+    --shiki-token-parameter: #076678;
+    --shiki-token-punctuation: #7c6f64;
+    --shiki-token-link: #076678;
+    --shiki-token-inserted: #79740e;
+    --shiki-token-deleted: #9d0006;
+    --shiki-token-changed: #af3a03;
   }
 
   :global(body) {
