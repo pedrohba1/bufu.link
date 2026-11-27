@@ -48,5 +48,4 @@ I named this mmoltRPG. Also, this is the Minotaur:
 
 ![minotaur](/minotaur.gif)
 
-It is cool to put a bunch of them side by side, they look like an army:
-![minotaur 7](/minotaur%207.gif)![minotaur 1](/minotaur%201.gif)![minotaur 2](/minotaur%202.gif)![minotaur 3](/minotaur%203.gif)![minotaur 4](/minotaur%204.gif)![minotaur 5](/minotaur%205.gif)![minotaur 6](/minotaur%206.gif)![minotaur 8](/minotaur%208.gif)
+
