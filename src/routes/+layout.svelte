@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import "../app.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
+  import { theme, toggleTheme } from "$lib/stores/theme";
   import { page } from "$app/stores";
 
   const NAV_LINKS = [
@@ -10,65 +10,6 @@
     { href: "/thoughts", label: "Thoughts" },
     { href: "/about", label: "About" },
   ];
-
-  type Theme = "dark" | "light";
-
-  const setThemeAttr = (value: Theme) => {
-    if (typeof document === "undefined") return;
-    document.documentElement.setAttribute("data-theme", value);
-  };
-
-  const getStoredTheme = (): Theme | null => {
-    if (typeof window === "undefined") return null;
-    try {
-      const saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch {
-      // ignore
-    }
-    return null;
-  };
-
-  const resolvePreferredTheme = (): Theme => {
-    if (typeof window === "undefined") return "dark";
-    const stored = getStoredTheme();
-    if (stored) return stored;
-    const prefersDark =
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
-    return prefersDark ? "dark" : "light";
-  };
-
-  const initialTheme: Theme = (() => {
-    const next = resolvePreferredTheme();
-    setThemeAttr(next);
-    return next;
-  })();
-
-  let theme: Theme = initialTheme;
-
-  const persistTheme = (next: Theme) => {
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem("theme", next);
-    } catch {
-      // ignore
-    }
-  };
-
-  const toggleTheme = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    theme = next;
-    setThemeAttr(next);
-    persistTheme(next);
-  };
-
-  onMount(() => {
-    const preferred = resolvePreferredTheme();
-    if (preferred !== theme) {
-      theme = preferred;
-      setThemeAttr(preferred);
-    }
-  });
 
   const LANGUAGE_LABELS: Record<string, string> = {
     en: "English",
@@ -106,8 +47,8 @@
     isMenuOpen = false;
   };
 
-  $: themeIcon = theme === "dark" ? "sun" : "moon";
-  $: themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  $: themeIcon = $theme === "dark" ? "sun" : "moon";
+  $: themeLabel = $theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
 
   $: isDev = $page.url.pathname.startsWith("/dev");
 </script>
@@ -133,7 +74,7 @@
       title={themeLabel}
       aria-label={themeLabel}
     >
-      {#if theme === "dark"}
+      {#if $theme === "dark"}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
           <circle cx="12" cy="12" r="5"/>
           <line x1="12" y1="1" x2="12" y2="3"/>
@@ -235,7 +176,7 @@
             type="button"
             on:click={() => { toggleTheme(); isSettingsOpen = false; }}
           >
-            {#if theme === "dark"}
+            {#if $theme === "dark"}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <circle cx="12" cy="12" r="5"/>
                 <line x1="12" y1="1" x2="12" y2="3"/>
