@@ -20,6 +20,7 @@
     name: string;
     description: string;
     url: string;
+    live?: string;
     image?: string;
   }
 
@@ -35,6 +36,7 @@
       name: "mmoltrpg",
       description: "An MMO RPG that is actually all bots playing.",
       url: "https://github.com/pedrohba1/mmoltrpg",
+      live: "https://mmoltrpg.com",
     },
     {
       name: "evair",
@@ -52,6 +54,7 @@
       name: "bufu.link",
       description: "My own web portal — this site.",
       url: "https://github.com/pedrohba1/bufu.link",
+      live: "https://bufu.link",
     },
     {
       name: "tproxy",
@@ -92,13 +95,15 @@
 
       <div class="projects-grid">
         {#each PROJECTS as project (project.name)}
-          <a
-            class="project-card"
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {#if project.image}
+          <div class="project-card">
+            {#if project.live}
+              <iframe
+                class="project-frame"
+                src={project.live}
+                title="{project.name} live site"
+                loading="lazy"
+              ></iframe>
+            {:else if project.image}
               <img
                 class="project-image"
                 src={project.image}
@@ -106,9 +111,26 @@
                 loading="lazy"
               />
             {/if}
-            <span class="project-name">{project.name}</span>
+            <a
+              class="project-name"
+              href={project.live ?? project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {project.name}
+            </a>
             <span class="project-desc">{project.description}</span>
-          </a>
+            {#if project.live}
+              <a
+                class="project-source"
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+            {/if}
+          </div>
         {/each}
       </div>
     </details>
@@ -209,7 +231,7 @@
 
   .projects-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
     gap: 0.9rem;
     margin-top: 0.75rem;
   }
@@ -221,13 +243,7 @@
     padding: 1rem;
     border: 1px solid var(--dev-border);
     border-radius: 0.6rem;
-    text-decoration: none;
     color: var(--fg);
-    transition: background 0.15s ease;
-  }
-
-  .project-card:hover {
-    background: var(--dev-border);
   }
 
   .project-image {
@@ -238,10 +254,38 @@
     border-radius: 0.4rem;
   }
 
+  .project-frame {
+    width: 100%;
+    height: 260px;
+    display: block;
+    margin-bottom: 0.4rem;
+    border: 1px solid var(--dev-border);
+    border-radius: 0.4rem;
+    background: var(--dev-bg);
+  }
+
   .project-name {
     font-size: 1rem;
     font-weight: 700;
     color: var(--fg);
+    text-decoration: none;
+  }
+
+  .project-name:hover {
+    color: var(--fg-muted);
+    text-decoration: underline;
+  }
+
+  .project-source {
+    align-self: flex-start;
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  .project-source:hover {
+    color: var(--fg);
+    text-decoration: underline;
   }
 
   .project-desc {
@@ -292,11 +336,5 @@
     border: 1px solid var(--dev-border);
     border-radius: 0.4rem;
     background: #fff;
-  }
-
-  @media (max-width: 560px) {
-    .projects-grid {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
