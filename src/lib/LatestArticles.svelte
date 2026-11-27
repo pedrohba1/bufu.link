@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
 
   type Article = {
     slug: string;
@@ -42,14 +44,14 @@
 
 <div
   class="flex full flex-col items-center text-left"
-  aria-label="Latest articles"
+  aria-label={translate($languageStore, "latest.title")}
 >
-  <h2 class="font-semibold">Latest articles</h2>
+  <h2 class="font-semibold">{translate($languageStore, "latest.title")}</h2>
 
   {#if loading}
-    <p class="mt-4">Loading latest articles…</p>
+    <p class="mt-4">{translate($languageStore, "latest.loading")}</p>
   {:else if articles.length === 0}
-    <p class="mt-4">No articles yet. Check back soon.</p>
+    <p class="mt-4">{translate($languageStore, "latest.empty")}</p>
   {:else}
       <ul class="mt-6 w-full list-none p-0 pl-0 latest-articles__list">
       {#each articles as article}

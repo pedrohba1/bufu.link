@@ -1,5 +1,6 @@
 <script lang="ts">
   import { languageStore } from "$lib/stores/language";
+  import { translate, type MessageKey } from "$lib/i18n";
 
   const RESUMES = {
     en: { label: "English", url: "/resume-en.pdf" },
@@ -18,7 +19,7 @@
 
   interface Project {
     name: string;
-    description: string;
+    descKey: MessageKey;
     url: string;
     live?: string;
     image?: string;
@@ -27,56 +28,52 @@
   const PROJECTS: Project[] = [
     {
       name: "SSCS",
-      description:
-        "The Self-Sovereign Camera System: open-source, distributed camera surveillance with facial and human detection.",
+      descKey: "project.sscs",
       url: "https://github.com/pedrohba1/SSCS",
       image: "/projects/sscs.png",
     },
     {
       name: "mmoltrpg",
-      description: "An MMO RPG that is actually all bots playing.",
+      descKey: "project.mmoltrpg",
       url: "https://github.com/pedrohba1/mmoltrpg",
       live: "https://mmoltrpg.com",
     },
     {
       name: "evair",
-      description:
-        "NFS-e (electronic service invoice) issuer: a LangGraph agent with a Svelte chat UI.",
+      descKey: "project.evair",
       url: "https://github.com/pedrohba1/evair",
     },
     {
       name: "akiwiki",
-      description:
-        "A Wikipedia-race game: reach a random target article from a random start by clicking links. SvelteKit + Cloudflare D1.",
+      descKey: "project.akiwiki",
       url: "https://github.com/pedrohba1/akiwiki",
     },
     {
       name: "bufu.link",
-      description: "My own web portal — this site.",
+      descKey: "project.bufu",
       url: "https://github.com/pedrohba1/bufu.link",
       live: "https://bufu.link",
     },
     {
       name: "tproxy",
-      description: "A proxy for a network of LLMs.",
+      descKey: "project.tproxy",
       url: "https://github.com/pedrohba1/tproxy",
     },
     {
       name: "selfhosted",
-      description:
-        "Plug-and-play Nix configurations for self-hosting storage, media streaming, backups, and more.",
+      descKey: "project.selfhosted",
       url: "https://github.com/pedrohba1/selfhosted",
     },
   ];
 </script>
 
 <section class="portfolio" aria-label="Portfolio">
-  <h2 class="portfolio-heading">Portfolio</h2>
+  <h2 class="portfolio-heading">{translate($languageStore, "portfolio.title")}</h2>
 
   <section class="projects-section" aria-label="Projects">
     <details class="collapsible" open>
       <summary class="collapsible-summary">
-        <span>Projects</span>
+        <span>{translate($languageStore, "portfolio.projects")}</span>
         <svg
           class="collapsible-chevron"
           viewBox="0 0 24 24"
@@ -100,14 +97,14 @@
               <iframe
                 class="project-frame"
                 src={project.live}
-                title="{project.name} live site"
+                title={translate($languageStore, "portfolio.liveSite", { name: project.name })}
                 loading="lazy"
               ></iframe>
             {:else if project.image}
               <img
                 class="project-image"
                 src={project.image}
-                alt="{project.name} screenshot"
+                alt={translate($languageStore, "portfolio.screenshot", { name: project.name })}
                 loading="lazy"
               />
             {/if}
@@ -119,7 +116,7 @@
             >
               {project.name}
             </a>
-            <span class="project-desc">{project.description}</span>
+            <span class="project-desc">{translate($languageStore, project.descKey)}</span>
             {#if project.live}
               <a
                 class="project-source"
@@ -139,7 +136,7 @@
   <section class="resume-section" aria-label="Resume">
     <details class="collapsible">
       <summary class="collapsible-summary">
-        <span>Resume</span>
+        <span>{translate($languageStore, "portfolio.resume")}</span>
         <svg
           class="collapsible-chevron"
           viewBox="0 0 24 24"
@@ -157,7 +154,7 @@
       </summary>
 
       <div class="resume-body">
-        <div class="resume-tabs" role="tablist" aria-label="Resume language">
+        <div class="resume-tabs" role="tablist" aria-label={translate($languageStore, "portfolio.resumeLanguage")}>
           {#each Object.keys(RESUMES) as lang}
             <button
               type="button"
@@ -175,7 +172,7 @@
         <iframe
           class="resume-frame"
           src={resume.url}
-          title="Resume PDF"
+          title={translate($languageStore, "portfolio.resumePdf")}
           loading="lazy"
         ></iframe>
       </div>

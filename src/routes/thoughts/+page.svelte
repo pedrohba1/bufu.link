@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
 
   type Article = {
     slug: string;
@@ -53,11 +54,11 @@
 </script>
 
 <div class="thoughts-page">
-  <h1>Thoughts</h1>
+  <h1>{translate($languageStore, "thoughts.title")}</h1>
   {#if loading}
-    <p class="opacity-75">Loading…</p>
+    <p class="opacity-75">{translate($languageStore, "thoughts.loading")}</p>
   {:else if articles.length === 0}
-    <p class="opacity-75">No thoughts yet.</p>
+    <p class="opacity-75">{translate($languageStore, "thoughts.empty")}</p>
   {:else}
     <ul class="article-list">
       {#each articles as article}

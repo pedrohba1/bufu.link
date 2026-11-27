@@ -1,6 +1,7 @@
 <script lang="ts">
   import { theme, toggleTheme } from "$lib/stores/theme";
   import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
 
   const { children } = $props();
 
@@ -29,7 +30,9 @@
   };
 
   const themeLabel = $derived(
-    $theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+    $theme === "dark"
+      ? translate($languageStore, "theme.switchToLight")
+      : translate($languageStore, "theme.switchToDark")
   );
 </script>
 
@@ -37,8 +40,8 @@
   <header class="dev-topbar">
     <a class="dev-back" href="/dev">bufu.link/dev</a>
     <nav class="dev-nav" aria-label="Dev navigation">
-      <a class="dev-nav-link" href="/dev">Writing</a>
-      <a class="dev-nav-link" href="/dev/portfolio">Portfolio</a>
+      <a class="dev-nav-link" href="/dev">{translate($languageStore, "dev.writing")}</a>
+      <a class="dev-nav-link" href="/dev/portfolio">{translate($languageStore, "dev.portfolio")}</a>
     </nav>
     <div class="dev-actions">
       <button
@@ -90,7 +93,7 @@
         </button>
 
         {#if isLangOpen}
-          <ul class="locale-menu" role="listbox" aria-label="Language menu">
+          <ul class="locale-menu" role="listbox" aria-label={translate($languageStore, "aria.languageMenu")}>
             {#each supportedLanguages as code}
               <li>
                 <button
