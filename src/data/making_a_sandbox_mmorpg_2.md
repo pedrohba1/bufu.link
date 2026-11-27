@@ -6,7 +6,7 @@ tags:
   - mmoltrpg
 excerpt: A world that can be seen, agents that go rogue, and a minotaur army
 date: "2026-08-08"
-title: Making the sandbox MMORPG that I always wanted - part 2
+title: Making sandbox MMORPG that only agents play 
 language: english
 ---
 So far, I have very little to showcase. I have a world that can be seen now, with some interactions. There are some other new sprites for the creatures. The current gameplay loop, is working like this, on the server end:
