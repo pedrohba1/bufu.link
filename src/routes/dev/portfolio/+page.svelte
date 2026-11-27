@@ -15,20 +15,111 @@
   };
 
   const resume = $derived(RESUMES[active]);
+
+  interface Project {
+    name: string;
+    description: string;
+    url: string;
+    image?: string;
+  }
+
+  const PROJECTS: Project[] = [
+    {
+      name: "SSCS",
+      description:
+        "The Self-Sovereign Camera System: open-source, distributed camera surveillance with facial and human detection.",
+      url: "https://github.com/pedrohba1/SSCS",
+      image: "/projects/sscs.png",
+    },
+    {
+      name: "mmoltrpg",
+      description: "An MMO RPG that is actually all bots playing.",
+      url: "https://github.com/pedrohba1/mmoltrpg",
+    },
+    {
+      name: "evair",
+      description:
+        "NFS-e (electronic service invoice) issuer: a LangGraph agent with a Svelte chat UI.",
+      url: "https://github.com/pedrohba1/evair",
+    },
+    {
+      name: "akiwiki",
+      description:
+        "A Wikipedia-race game: reach a random target article from a random start by clicking links. SvelteKit + Cloudflare D1.",
+      url: "https://github.com/pedrohba1/akiwiki",
+    },
+    {
+      name: "bufu.link",
+      description: "My own web portal — this site.",
+      url: "https://github.com/pedrohba1/bufu.link",
+    },
+    {
+      name: "tproxy",
+      description: "A proxy for a network of LLMs.",
+      url: "https://github.com/pedrohba1/tproxy",
+    },
+    {
+      name: "selfhosted",
+      description:
+        "Plug-and-play Nix configurations for self-hosting storage, media streaming, backups, and more.",
+      url: "https://github.com/pedrohba1/selfhosted",
+    },
+  ];
 </script>
 
 <section class="portfolio" aria-label="Portfolio">
   <h2 class="portfolio-heading">Portfolio</h2>
-  <div class="portfolio-prose">
-    <p>My relevant projects and work experience will live here.</p>
-  </div>
+
+  <section class="projects-section" aria-label="Projects">
+    <details class="collapsible" open>
+      <summary class="collapsible-summary">
+        <span>Projects</span>
+        <svg
+          class="collapsible-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </summary>
+
+      <div class="projects-grid">
+        {#each PROJECTS as project (project.name)}
+          <a
+            class="project-card"
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {#if project.image}
+              <img
+                class="project-image"
+                src={project.image}
+                alt="{project.name} screenshot"
+                loading="lazy"
+              />
+            {/if}
+            <span class="project-name">{project.name}</span>
+            <span class="project-desc">{project.description}</span>
+          </a>
+        {/each}
+      </div>
+    </details>
+  </section>
 
   <section class="resume-section" aria-label="Resume">
-    <details class="resume-collapsible">
-      <summary class="resume-summary">
+    <details class="collapsible">
+      <summary class="collapsible-summary">
         <span>Resume</span>
         <svg
-          class="resume-chevron"
+          class="collapsible-chevron"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -76,7 +167,7 @@
   }
 
   .portfolio-heading {
-    margin: 0 0 0.75rem;
+    margin: 0 0 1rem;
     font-size: 0.8125rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -84,32 +175,17 @@
     color: var(--fg-muted);
   }
 
-  .portfolio-prose {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--fg);
-  }
-
-  .portfolio-prose p {
-    margin: 0;
-  }
-
+  .projects-section,
   .resume-section {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
   }
 
-  .resume-collapsible {
-    border: 1px solid var(--dev-border);
-    border-radius: 0.6rem;
-  }
-
-  .resume-summary {
+  .collapsible-summary {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 1rem;
-    font-size: 1.05rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    font-size: 1.2rem;
     font-weight: 700;
     color: var(--fg);
     cursor: pointer;
@@ -117,24 +193,65 @@
     user-select: none;
   }
 
-  .resume-summary:hover {
+  .collapsible-summary:hover {
     color: var(--fg-muted);
   }
 
-  .resume-chevron {
+  .collapsible-chevron {
     flex-shrink: 0;
     color: var(--fg-muted);
     transition: transform 0.2s ease;
   }
 
-  .resume-collapsible[open] .resume-chevron {
+  .collapsible[open] .collapsible-chevron {
     transform: rotate(180deg);
   }
 
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1rem;
+    border: 1px solid var(--dev-border);
+    border-radius: 0.6rem;
+    text-decoration: none;
+    color: var(--fg);
+    transition: background 0.15s ease;
+  }
+
+  .project-card:hover {
+    background: var(--dev-border);
+  }
+
+  .project-image {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 0.4rem;
+    border-radius: 0.4rem;
+  }
+
+  .project-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .project-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--fg-muted);
+  }
+
   .resume-body {
-    padding: 0 1rem 1rem;
-    border-top: 1px solid var(--dev-border);
-    padding-top: 1rem;
+    margin-top: 0.75rem;
   }
 
   .resume-tabs {
@@ -175,5 +292,11 @@
     border: 1px solid var(--dev-border);
     border-radius: 0.4rem;
     background: #fff;
+  }
+
+  @media (max-width: 560px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
