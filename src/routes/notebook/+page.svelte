@@ -7,54 +7,27 @@
   let loading = true;
   let loadingMmoltrpg = true;
 
-  $: filteredTechArticles = techArticles.filter(
-    (a) => !a.tags?.includes("mmoltrpg")
-  );
-
   const formatDate = (value: string) =>
     new Date(value).toLocaleDateString(undefined, {
       month: "long",
       year: "numeric",
     });
 
-  const buildTechUrl = (language: string) => {
-    const params = new URLSearchParams();
-    params.set("language", language);
-    params.set("tag", "tech");
-    return `/api/articles?${params.toString()}`;
-  };
-
-  const buildMmoltrpgUrl = (language: string) => {
-    const params = new URLSearchParams();
-    params.set("language", language);
-    params.set("tag", "mmoltrpg");
-    return `/api/articles?${params.toString()}`;
-  };
-
   onMount(() => {
-    const unsubscribe = languageStore.subscribe((lang) => {
-      loading = true;
-      loadingMmoltrpg = true;
-      fetch(buildTechUrl(lang)).then((res) => {
-        if (res.ok) {
-          return res.json();
-        }
-        return [];
-      }).then((data) => {
-        techArticles = data;
-        loading = false;
-      });
-      fetch(buildMmoltrpgUrl(lang)).then((res) => {
-        if (res.ok) {
-          return res.json();
-        }
-        return [];
-      }).then((data) => {
-        mmoltrpgArticles = data;
-        loadingMmoltrpg = false;
-      });
+    // Fetch tech + mmoltrpg articles regardless of language (they're only
+    // written in English), so the notebook isn't empty for non-en locales.
+    fetch(`/api/articles?tag=tech`).then((res) => {
+      return res.ok ? res.json() : [];
+    }).then((data) => {
+      techArticles = data;
+      loading = false;
     });
-    return unsubscribe;
+    fetch(`/api/articles?tag=mmoltrpg`).then((res) => {
+      return res.ok ? res.json() : [];
+    }).then((data) => {
+      mmoltrpgArticles = data;
+      loadingMmoltrpg = false;
+    });
   });
 </script>
 
@@ -70,15 +43,15 @@
 </div>
 
 <div class="wizzardry-section">
-  <h2 class="font-semibold">All Computer wizzardry</h2>
+  <h2 class="section-heading">All Computer wizzardry</h2>
   <p class="section-description">These are articles that I wrote about computers doing stuff. Some of them crazy, most of them completely normal. There are practical and technical things here often.</p>
   {#if loading}
-    <p class="mt-4">Loading all computer wizzardry…</p>
-  {:else if filteredTechArticles.length === 0}
-    <p class="mt-4">No tech articles yet.</p>
+    <p class="loading-note">Loading all computer wizzardry…</p>
+  {:else if techArticles.length === 0}
+    <p class="loading-note">No tech articles yet.</p>
   {:else}
     <ul class="article-list">
-      {#each filteredTechArticles as article}
+      {#each techArticles as article}
         <li>
           <a href={`/articles/${article.slug}`} class="article-link">
             {article.title}
@@ -89,6 +62,13 @@
           {#if article.excerpt}
             <p class="excerpt">{article.excerpt}</p>
           {/if}
+          {#if article.tags?.length}
+            <ul class="tag-list">
+              {#each article.tags as tag}
+                <li class="tag-pill">{tag}</li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -96,12 +76,12 @@
 </div>
 
 <div class="mmoltrpg-section">
-  <h2 class="font-semibold">MMOLTRPG</h2>
+  <h2 class="section-heading">MMOLTRPG</h2>
   <p class="section-description">These are sequences of articles about an ongoing project I'm creating, called mmoltRPG. It is basically an harness & LLM benchmark, roughly speaking, but a fun one where they have so solve a complex problem in a game scene.</p>
   {#if loadingMmoltrpg}
-    <p class="mt-4">Loading MMOLTRPG articles…</p>
+    <p class="loading-note">Loading MMOLTRPG articles…</p>
   {:else if mmoltrpgArticles.length === 0}
-    <p class="mt-4">No MMOLTRPG articles yet.</p>
+    <p class="loading-note">No MMOLTRPG articles yet.</p>
   {:else}
     <ul class="article-list">
       {#each mmoltrpgArticles as article}
@@ -114,6 +94,13 @@
           {/if}
           {#if article.excerpt}
             <p class="excerpt">{article.excerpt}</p>
+          {/if}
+          {#if article.tags?.length}
+            <ul class="tag-list">
+              {#each article.tags as tag}
+                <li class="tag-pill">{tag}</li>
+              {/each}
+            </ul>
           {/if}
         </li>
       {/each}
@@ -129,6 +116,12 @@
   }
   h1 {
     margin-bottom: 1rem;
+  }
+  .section-heading {
+    font-weight: 600;
+  }
+  .loading-note {
+    margin-top: 1rem;
   }
   .intro-text {
     margin-bottom: 2.5rem;
@@ -157,7 +150,7 @@
     padding: 0;
     margin: 1.5rem 0 0;
   }
-  .article-list li {
+  .article-list > li {
     padding: 1.25rem 0;
     line-height: 1.5;
   }
@@ -179,6 +172,25 @@
     margin-top: 0.5rem;
     opacity: 0.8;
     line-height: 1.5;
+  }
+
+  .tag-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag-pill {
+    list-style: none;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background: rgba(128, 128, 128, 0.22);
+    color: var(--text-muted);
   }
 
   @media (max-width: 640px) {

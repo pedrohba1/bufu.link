@@ -8,6 +8,7 @@
     date: string;
     excerpt?: string;
     language?: string;
+    tags?: string[];
   };
 
   let articles: Article[] = [];
@@ -68,6 +69,13 @@
           {#if article.excerpt}
             <p class="excerpt">{article.excerpt}</p>
           {/if}
+          {#if article.tags?.length}
+            <ul class="tag-list">
+              {#each article.tags as tag}
+                <li class="tag-pill">{tag}</li>
+              {/each}
+            </ul>
+          {/if}
         </li>
       {/each}
     </ul>
@@ -88,7 +96,7 @@
     padding: 0;
     margin: 0;
   }
-  .article-list li {
+  .article-list > li {
     padding: 1.25rem 0;
   }
   .article-list a {
@@ -108,5 +116,22 @@
     margin-top: 0.5rem;
     opacity: 0.8;
     line-height: 1.55;
+  }
+  .tag-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.75rem 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag-pill {
+    list-style: none;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background: rgba(128, 128, 128, 0.22);
+    color: var(--text-muted);
   }
 </style>

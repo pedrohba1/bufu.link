@@ -1,73 +1,15 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import "../app.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
+  import { theme, toggleTheme } from "$lib/stores/theme";
+  import { page } from "$app/stores";
 
   const NAV_LINKS = [
     { href: "/notebook", label: "Notebook" },
     { href: "/thoughts", label: "Thoughts" },
     { href: "/about", label: "About" },
   ];
-
-  type Theme = "dark" | "light";
-
-  const setThemeAttr = (value: Theme) => {
-    if (typeof document === "undefined") return;
-    document.documentElement.setAttribute("data-theme", value);
-  };
-
-  const getStoredTheme = (): Theme | null => {
-    if (typeof window === "undefined") return null;
-    try {
-      const saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch {
-      // ignore
-    }
-    return null;
-  };
-
-  const resolvePreferredTheme = (): Theme => {
-    if (typeof window === "undefined") return "dark";
-    const stored = getStoredTheme();
-    if (stored) return stored;
-    const prefersDark =
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? true;
-    return prefersDark ? "dark" : "light";
-  };
-
-  const initialTheme: Theme = (() => {
-    const next = resolvePreferredTheme();
-    setThemeAttr(next);
-    return next;
-  })();
-
-  let theme: Theme = initialTheme;
-
-  const persistTheme = (next: Theme) => {
-    if (typeof window === "undefined") return;
-    try {
-      window.localStorage.setItem("theme", next);
-    } catch {
-      // ignore
-    }
-  };
-
-  const toggleTheme = () => {
-    const next: Theme = theme === "dark" ? "light" : "dark";
-    theme = next;
-    setThemeAttr(next);
-    persistTheme(next);
-  };
-
-  onMount(() => {
-    const preferred = resolvePreferredTheme();
-    if (preferred !== theme) {
-      theme = preferred;
-      setThemeAttr(preferred);
-    }
-  });
 
   const LANGUAGE_LABELS: Record<string, string> = {
     en: "English",
@@ -105,10 +47,15 @@
     isMenuOpen = false;
   };
 
-  $: themeIcon = theme === "dark" ? "sun" : "moon";
-  $: themeLabel = theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  $: themeIcon = $theme === "dark" ? "sun" : "moon";
+  $: themeLabel = $theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+
+  $: isDev = $page.url.pathname.startsWith("/dev");
 </script>
 
+{#if isDev}
+  <slot />
+{:else}
 <div class="page-shell">
   <header class="page-nav">
     <a href="/" class="nav-logo" aria-label="Home">
@@ -127,7 +74,7 @@
       title={themeLabel}
       aria-label={themeLabel}
     >
-      {#if theme === "dark"}
+      {#if $theme === "dark"}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
           <circle cx="12" cy="12" r="5"/>
           <line x1="12" y1="1" x2="12" y2="3"/>
@@ -229,7 +176,7 @@
             type="button"
             on:click={() => { toggleTheme(); isSettingsOpen = false; }}
           >
-            {#if theme === "dark"}
+            {#if $theme === "dark"}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <circle cx="12" cy="12" r="5"/>
                 <line x1="12" y1="1" x2="12" y2="3"/>
@@ -269,6 +216,7 @@
 </div>
 <hr class="footer-divider" aria-hidden="true" />
 <ArticleFooter />
+{/if}
 
 <style>
   :global(:root) {
@@ -284,6 +232,22 @@
     --btn-bg: #7daea3;
     --btn-text: #1d2021;
     --error: #ea6962;
+
+    /* Code block highlighting — gruvbox (dark) for the main site */
+    --shiki-background: #282828;
+    --shiki-foreground: #ebdbb2;
+    --shiki-token-keyword: #fb4934;
+    --shiki-token-string: #b8bb26;
+    --shiki-token-string-expression: #b8bb26;
+    --shiki-token-comment: #928374;
+    --shiki-token-constant: #d3869b;
+    --shiki-token-function: #fabd2f;
+    --shiki-token-parameter: #83a598;
+    --shiki-token-punctuation: #a89984;
+    --shiki-token-link: #83a598;
+    --shiki-token-inserted: #b8bb26;
+    --shiki-token-deleted: #fb4934;
+    --shiki-token-changed: #fe8019;
   }
 
   :global([data-theme="light"]) {
@@ -299,6 +263,22 @@
     --btn-bg: #111827;
     --btn-text: white;
     --error: #b91c1c;
+
+    /* Code block highlighting — gruvbox (light) for the main site */
+    --shiki-background: #fbf1c7;
+    --shiki-foreground: #3c3836;
+    --shiki-token-keyword: #9d0006;
+    --shiki-token-string: #79740e;
+    --shiki-token-string-expression: #79740e;
+    --shiki-token-comment: #928374;
+    --shiki-token-constant: #8f3f71;
+    --shiki-token-function: #b57614;
+    --shiki-token-parameter: #076678;
+    --shiki-token-punctuation: #7c6f64;
+    --shiki-token-link: #076678;
+    --shiki-token-inserted: #79740e;
+    --shiki-token-deleted: #9d0006;
+    --shiki-token-changed: #af3a03;
   }
 
   :global(body) {
