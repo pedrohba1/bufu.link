@@ -26,6 +26,8 @@
       ideas. Also more recently, breaking stuff open through offensive
       strategies. I worked previously on
       <a href="https://thegraph.com" target="_blank" rel="noopener noreferrer">The Graph Protocol</a>.
+      You can check my portfolio with my relevant projects and work experience
+      <a href="/dev/portfolio">here</a>.
     </p>
   </div>
 </section>
