@@ -4,7 +4,7 @@
 
 @layer base {
 	html {
-		font-size: 112.5%;
+		font-size: 100%;
 	}
 
 	body {
@@ -64,5 +64,29 @@
 	code {
 		font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
 		font-size: 0.85em;
+	}
+
+	html {
+		scrollbar-width: thin;
+		scrollbar-color: var(--input-border) var(--bg);
+	}
+
+	html::-webkit-scrollbar {
+		width: 10px;
+		height: 10px;
+	}
+
+	html::-webkit-scrollbar-track {
+		background: var(--bg);
+	}
+
+	html::-webkit-scrollbar-thumb {
+		background-color: var(--input-border);
+		border: 2px solid var(--bg);
+		border-radius: 5px;
+	}
+
+	html::-webkit-scrollbar-thumb:hover {
+		background-color: var(--text-muted);
 	}
 }
