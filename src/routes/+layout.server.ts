@@ -20,7 +20,8 @@ export const load: LayoutServerLoad = ({ request, cookies, depends }) => {
 		cookies.set(LANGUAGE_COOKIE_NAME, lang, {
 			path: '/',
 			maxAge: COOKIE_MAX_AGE,
-			sameSite: 'lax'
+			sameSite: 'lax',
+			httpOnly: false
 		});
 	}
 
