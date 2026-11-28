@@ -16,14 +16,15 @@ export const load: LayoutServerLoad = ({ request, cookies, depends }) => {
 		detectFromAcceptLanguage(request.headers.get('accept-language')) ??
 		'en';
 
-	if (!cookies.get(LANGUAGE_COOKIE_NAME)) {
-		cookies.set(LANGUAGE_COOKIE_NAME, lang, {
-			path: '/',
-			maxAge: COOKIE_MAX_AGE,
-			sameSite: 'lax',
-			httpOnly: false
-		});
-	}
+	// Always (re)set the cookie. Besides persisting the resolved language, this
+	// overwrites any legacy HttpOnly cookie set before the fix, so the client can
+	// take over updating it from here on.
+	cookies.set(LANGUAGE_COOKIE_NAME, lang, {
+		path: '/',
+		maxAge: COOKIE_MAX_AGE,
+		sameSite: 'lax',
+		httpOnly: false
+	});
 
 	return { lang };
 };
