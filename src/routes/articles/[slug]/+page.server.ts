@@ -25,6 +25,7 @@ export const load: PageServerLoad = async ({ params, platform }) => {
 			date: article.date,
 			excerpt: article.excerpt,
 			author: article.author,
+			tags: article.tags,
 			content: article.html
 		},
 		comments

@@ -62,7 +62,7 @@
           {#if article.tags?.length}
             <ul class="tag-list">
               {#each article.tags as tag}
-                <li class="tag-pill">{tag}</li>
+                <li class="tag-pill"><a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a></li>
               {/each}
             </ul>
           {/if}
@@ -95,7 +95,7 @@
           {#if article.tags?.length}
             <ul class="tag-list">
               {#each article.tags as tag}
-                <li class="tag-pill">{tag}</li>
+                <li class="tag-pill"><a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a></li>
               {/each}
             </ul>
           {/if}

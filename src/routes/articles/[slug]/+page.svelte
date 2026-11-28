@@ -12,6 +12,7 @@
     date: string;
     author?: string;
     excerpt?: string;
+    tags?: string[];
     content?: string;
   };
 
@@ -73,6 +74,15 @@
     {new Date(article.date).toLocaleDateString()}
     {article.author ? `• ${translate($languageStore, "comments.by")} ${article.author}` : ""}
   </p>
+  {#if article.tags?.length}
+    <ul class="tag-list">
+      {#each article.tags as tag}
+        <li class="tag-pill">
+          <a href={`/tags/${encodeURIComponent(tag)}`}>{tag}</a>
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#if article.content}
     <div class="content" aria-label="Article body">{@html article.content}</div>
   {/if}
@@ -138,6 +148,30 @@
     color: var(--text-muted);
     font-size: 0.95rem;
     margin-bottom: 1rem;
+  }
+  .tag-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .tag-pill {
+    list-style: none;
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    background: rgba(128, 128, 128, 0.22);
+    color: var(--text-muted);
+  }
+  .tag-pill a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .tag-pill a:hover {
+    text-decoration: underline;
   }
   .content {
     line-height: 1.55;

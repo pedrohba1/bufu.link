@@ -85,6 +85,12 @@ const en = {
   "thoughts.loading": "Loading…",
   "thoughts.empty": "No thoughts yet.",
 
+  "tag.title": "Articles tagged {tag}",
+  "tag.empty": "No articles with this tag yet.",
+  "tag.prev": "Previous",
+  "tag.next": "Next",
+  "tag.pageOf": "Page {page} of {total}",
+
   "about.title": "About",
   "about.comingSoon": "Coming soon.",
 
@@ -182,6 +188,12 @@ const pt: Record<MessageKey, string> = {
   "thoughts.title": "Pensamentos",
   "thoughts.loading": "Carregando…",
   "thoughts.empty": "Ainda não há pensamentos.",
+
+  "tag.title": "Artigos com a tag {tag}",
+  "tag.empty": "Ainda não há artigos com esta tag.",
+  "tag.prev": "Anterior",
+  "tag.next": "Próxima",
+  "tag.pageOf": "Página {page} de {total}",
 
   "about.title": "Sobre",
   "about.comingSoon": "Em breve.",
