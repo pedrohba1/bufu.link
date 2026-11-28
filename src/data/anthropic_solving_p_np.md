@@ -3,7 +3,9 @@ title: Anthropic is trying to solve P vs NP now apparently (or a small part of i
 slug: anthropic-solving-p-np
 date: 2026-11-27
 tags:
-  - thoughts
+  - math
+  - ai-rant
+  - computer-science
 language: english
 excerpt: Anthropic formalized Fermat's Last Theorem in Lean, took a swing at the Riemann hypothesis, and apparently proved VP != VNP now
 ---
