@@ -157,11 +157,11 @@ const pt: Record<MessageKey, string> = {
   "theme.light": "Modo claro",
   "theme.dark": "Modo escuro",
 
-  "home.title": "O Lago",
+  "home.title": "A Lagoa",
   "site.title": "The Pond · Homelab de experimentos curiosos",
   "home.welcome": "Bem-vindo.",
   "home.intro":
-    "Este é o meu próprio pedaço de internet, onde eu cubro de tudo: de software de código aberto, música e magia da ciência da computação a experimentos de self-hosting e o que mais eu tiver vontade de fuçar no momento.",
+    "Essa é minha propriedade na internet onde eu cubro de tudo: computarias, pensamentos aleatórios, opiniões, experimentos, e o que mais eu tiver vontade de fuçar na hora",
   "home.rss": "Feed RSS",
   "home.frogAlt": "Avatar de sapo representando o Homelab",
 
