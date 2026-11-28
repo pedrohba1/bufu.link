@@ -1,12 +1,13 @@
 import type { PageServerLoad } from './$types';
 import { error } from '@sveltejs/kit';
 import { getArticle } from '$lib/server/articles';
+import { resolveRequestLanguage } from '$lib/server/language';
 import { listCommentsByArticle, type CommentRecord } from '$lib/server/comments';
 
-export const load: PageServerLoad = async ({ params, platform, parent }) => {
+export const load: PageServerLoad = async ({ params, platform, cookies }) => {
 	const slug = params.slug;
 	if (!slug) throw error(400, 'Missing slug');
-	const { lang } = await parent();
+	const lang = resolveRequestLanguage(cookies);
 	const article = await getArticle(slug, lang);
 	if (!article) throw error(404, 'Article not found');
 

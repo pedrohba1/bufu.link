@@ -1,11 +1,12 @@
 import type { PageServerLoad } from './$types';
 import { getArticles } from '$lib/server/articles';
+import { resolveRequestLanguage } from '$lib/server/language';
 
 const PAGE_SIZE = 10;
 
-export const load: PageServerLoad = async ({ params, url, parent }) => {
+export const load: PageServerLoad = async ({ params, url, cookies }) => {
 	const tag = params.tag ?? '';
-	const { lang } = await parent();
+	const lang = resolveRequestLanguage(cookies);
 	const all = getArticles(undefined, lang, tag).filter(
 		({ tags }) => !tags?.includes('thoughts')
 	);
