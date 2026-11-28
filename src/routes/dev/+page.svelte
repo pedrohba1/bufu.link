@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
+
   type Article = {
     slug: string;
     title: string;
@@ -19,21 +22,19 @@
 </script>
 
 <section class="about" aria-label="About">
-  <h2 class="about-heading">About</h2>
+  <h2 class="about-heading">{translate($languageStore, "dev.about")}</h2>
   <div class="about-prose">
     <p>
-      I'm a software engineer who enjoys building things and tinkering with
-      ideas. Also more recently, breaking stuff open through offensive
-      strategies. I worked previously on
+      {translate($languageStore, "dev.aboutIntro")}
       <a href="https://thegraph.com" target="_blank" rel="noopener noreferrer">The Graph Protocol</a>.
-      You can check my portfolio with my relevant projects and work experience
-      <a href="/dev/portfolio">here</a>.
+      {translate($languageStore, "dev.aboutPortfolio")}
+      <a href="/dev/portfolio">{translate($languageStore, "dev.here")}</a>.
     </p>
   </div>
 </section>
 
 <section class="writing" aria-label="Writing">
-  <h2 class="writing-heading">Writing</h2>
+  <h2 class="writing-heading">{translate($languageStore, "dev.writing")}</h2>
   <ul class="post-list">
     {#each data.articles as article}
       <li class="post-item">

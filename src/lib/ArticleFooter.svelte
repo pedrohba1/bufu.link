@@ -1,3 +1,8 @@
+<script lang="ts">
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
+</script>
+
 <footer class="article-footer" aria-label="Article footer">
   <img
     src="/frog.svg"
@@ -6,10 +11,10 @@
     alt="Frog illustration"
     class="invert-dark"
   />
-  <p>The frog does not wash it's own feet</p>
+  <p>{translate($languageStore, "footer.frog")}</p>
   <div class="webring-bar">
     <a href="https://xn--sr8hvo.ws/previous">←</a>
-    <span>An <a href="https://xn--sr8hvo.ws">IndieWeb Webring</a> 🕸💍</span>
+    <span>{translate($languageStore, "footer.an")} <a href="https://xn--sr8hvo.ws">IndieWeb Webring</a> 🕸💍</span>
     <a href="https://xn--sr8hvo.ws/next">→</a>
   </div>
   <p class="copyright">© 2026 Pedro Bufulin · I ♥ RSS → <a href="https://iheartrss.com/" target="_blank" rel="noopener">I ♥ RSS</a></p>

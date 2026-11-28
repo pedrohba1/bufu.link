@@ -1,7 +1,12 @@
+<script lang="ts">
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
+</script>
+
 <div class="about-page">
   <img src="snake.svg" alt="" class="invert-dark about-logo" />
-  <h1>About</h1>
-  <p class="opacity-75">Coming soon.</p>
+  <h1>{translate($languageStore, "about.title")}</h1>
+  <p class="opacity-75">{translate($languageStore, "about.comingSoon")}</p>
 
   <div class="h-card p-author" style="display: none;">
     <img class="u-photo" src="/frog_with_frens.svg" alt="Frog avatar" width="100" height="100">

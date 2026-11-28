@@ -37,6 +37,7 @@
   "dependencies": {
     "cheerio": "^1.0.0",
     "fast-xml-parser": "^5.10.1",
+    "katex": "^0.13.24",
     "prism-themes": "^1.9.0"
   }
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
 
   let techArticles: any[] = [];
   let mmoltrpgArticles: any[] = [];
@@ -32,23 +33,19 @@
 </script>
 
 <div class="notebook-page">
-  <h1>Notebook</h1>
+  <h1>{translate($languageStore, "notebook.title")}</h1>
   <p class="intro-text">
-    {#if $languageStore === 'pt'}
-      Este é o meu próprio diário, onde anoto coisas técnicas que estão ocorrendo. É principalmente sobre computadores. Vai direto para "pensamentos" se você veio aqui para as divagações aleatórias e esotéricas.
-    {:else}
-      This is my own notebook, where I take notes on technical stuff that are in the making. It is mostly on things related to computers. Skip to "thoughts" if you are here for the esoterical random yapping.
-    {/if}
+    {translate($languageStore, "notebook.intro")}
   </p>
 </div>
 
 <div class="wizzardry-section">
-  <h2 class="section-heading">All Computer wizzardry</h2>
-  <p class="section-description">These are articles that I wrote about computers doing stuff. Some of them crazy, most of them completely normal. There are practical and technical things here often.</p>
+  <h2 class="section-heading">{translate($languageStore, "notebook.wizardry")}</h2>
+  <p class="section-description">{translate($languageStore, "notebook.wizardryDesc")}</p>
   {#if loading}
-    <p class="loading-note">Loading all computer wizzardry…</p>
+    <p class="loading-note">{translate($languageStore, "notebook.wizardryLoading")}</p>
   {:else if techArticles.length === 0}
-    <p class="loading-note">No tech articles yet.</p>
+    <p class="loading-note">{translate($languageStore, "notebook.noTech")}</p>
   {:else}
     <ul class="article-list">
       {#each techArticles as article}
@@ -77,11 +74,11 @@
 
 <div class="mmoltrpg-section">
   <h2 class="section-heading">MMOLTRPG</h2>
-  <p class="section-description">These are sequences of articles about an ongoing project I'm creating, called mmoltRPG. It is basically an harness & LLM benchmark, roughly speaking, but a fun one where they have so solve a complex problem in a game scene.</p>
+  <p class="section-description">{translate($languageStore, "notebook.mmoltrpgDesc")}</p>
   {#if loadingMmoltrpg}
-    <p class="loading-note">Loading MMOLTRPG articles…</p>
+    <p class="loading-note">{translate($languageStore, "notebook.mmoltrpgLoading")}</p>
   {:else if mmoltrpgArticles.length === 0}
-    <p class="loading-note">No MMOLTRPG articles yet.</p>
+    <p class="loading-note">{translate($languageStore, "notebook.noMmoltrpg")}</p>
   {:else}
     <ul class="article-list">
       {#each mmoltrpgArticles as article}

@@ -1,5 +1,7 @@
 <script lang="ts">
   import LatestArticles from "$lib/LatestArticles.svelte";
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
 </script>
 
 <div class="mx-auto w-full max-w-4xl px-6 py-12 sm:px-8 lg:px-10">
@@ -11,30 +13,28 @@
       width="400"
       height="400"
       fetchpriority="high"
-      alt="Frog avatar representing the Homelab"
+      alt={translate($languageStore, "home.frogAlt")}
       class="invert-dark mx-auto my-20 h-auto w-full max-w-[480px]"
     />
 
     <h1 class="text-4xl sm:text-5xl leading-tight">
-      <span>The Pond</span>
+      <span>{translate($languageStore, "home.title")}</span>
     </h1>
 
-    <p class="mt-3 text-base opacity-80">Welcome.</p>
+    <p class="mt-3 text-base opacity-80">{translate($languageStore, "home.welcome")}</p>
   </section>
 
   <section class="mx-auto max-w-[35rem] mb-24" aria-label="Introductory note">
     <p class="text-base leading-8 opacity-85">
-      This is my own plot of internet land where I cover everything from open
-      source software, music, and computer science wizardry to self-hosting
-      experiments and whatever else I feel like tinkering with at the time.
+      {translate($languageStore, "home.intro")}
     </p>
     <div class="mt-4 text-center">
-      <a href="/rss.xml" class="rss-link" aria-label="RSS Feed">
+      <a href="/rss.xml" class="rss-link" aria-label={translate($languageStore, "home.rss")}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
           <circle cx="6.18" cy="17.82" r="2.18"/>
           <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z"/>
         </svg>
-        RSS Feed
+        {translate($languageStore, "home.rss")}
       </a>
     </div>
   </section>

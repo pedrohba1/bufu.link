@@ -1,14 +1,16 @@
 <script lang="ts">
   import "../app.css";
+  import "katex/dist/katex.min.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
   import { theme, toggleTheme } from "$lib/stores/theme";
   import { page } from "$app/stores";
+  import { translate, type MessageKey } from "$lib/i18n";
 
-  const NAV_LINKS = [
-    { href: "/notebook", label: "Notebook" },
-    { href: "/thoughts", label: "Thoughts" },
-    { href: "/about", label: "About" },
+  const NAV_LINKS: { href: string; key: MessageKey }[] = [
+    { href: "/notebook", key: "nav.notebook" },
+    { href: "/thoughts", key: "nav.thoughts" },
+    { href: "/about", key: "nav.about" },
   ];
 
   const LANGUAGE_LABELS: Record<string, string> = {
@@ -48,22 +50,28 @@
   };
 
   $: themeIcon = $theme === "dark" ? "sun" : "moon";
-  $: themeLabel = $theme === "dark" ? "Switch to light mode" : "Switch to dark mode";
+  $: themeLabel = $theme === "dark"
+    ? translate($languageStore, "theme.switchToLight")
+    : translate($languageStore, "theme.switchToDark");
 
   $: isDev = $page.url.pathname.startsWith("/dev");
 </script>
+
+<svelte:head>
+  <title>{translate($languageStore, "site.title")}</title>
+</svelte:head>
 
 {#if isDev}
   <slot />
 {:else}
 <div class="page-shell">
   <header class="page-nav">
-    <a href="/" class="nav-logo" aria-label="Home">
+    <a href="/" class="nav-logo" aria-label={translate($languageStore, "aria.home")}>
       <img src="casinha.svg" alt="" class="nav-logo-img invert-dark" />
     </a>
-    <nav class="nav-links" aria-label="Main navigation">
+    <nav class="nav-links" aria-label={translate($languageStore, "aria.mainNavigation")}>
       {#each NAV_LINKS as link}
-        <a href={link.href} class="nav-link">{link.label}</a>
+        <a href={link.href} class="nav-link">{translate($languageStore, link.key)}</a>
       {/each}
     </nav>
     <div class="nav-actions">
@@ -131,7 +139,7 @@
       </button>
 
       {#if isMenuOpen}
-        <ul class="locale-menu" role="listbox" aria-label="Language menu">
+        <ul class="locale-menu" role="listbox" aria-label={translate($languageStore, "aria.languageMenu")}>
           {#each supportedLanguages as code}
             <li>
               <button
@@ -158,7 +166,7 @@
       <button
         class="settings-btn"
         type="button"
-        aria-label="Settings"
+        aria-label={translate($languageStore, "aria.settings")}
         aria-haspopup="true"
         aria-expanded={isSettingsOpen}
         on:click={toggleSettings}
@@ -188,12 +196,12 @@
                 <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
                 <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
               </svg>
-              <span>Light mode</span>
+              <span>{translate($languageStore, "theme.light")}</span>
             {:else}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
                 <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
               </svg>
-              <span>Dark mode</span>
+              <span>{translate($languageStore, "theme.dark")}</span>
             {/if}
           </button>
           <div class="settings-dropdown-divider"></div>

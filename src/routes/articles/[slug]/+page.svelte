@@ -3,6 +3,9 @@
 </script>
 
 <script lang="ts">
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
+
   type Article = {
     slug: string;
     title: string;
@@ -45,19 +48,19 @@
 
       if (!response.ok) {
         const payload = await response.json().catch(() => null);
-        throw new Error(payload?.message || `Failed to submit comment (${response.status}).`);
+        throw new Error(payload?.message || translate($languageStore, "comments.failedSubmit", { status: response.status }));
       }
 
       const refreshed = await fetch(`/api/articles/${article.slug}/comments`);
       if (!refreshed.ok) {
-        throw new Error('Comment posted, but failed to refresh the list.');
+        throw new Error(translate($languageStore, "comments.failedRefresh"));
       }
 
       const payload = await refreshed.json();
       comments = payload.comments ?? [];
       body = '';
     } catch (err) {
-      submitError = err instanceof Error ? err.message : 'Unknown error.';
+      submitError = err instanceof Error ? err.message : translate($languageStore, "comments.unknownError");
     } finally {
       isSubmitting = false;
     }
@@ -68,33 +71,33 @@
   <h1>{article.title}</h1>
   <p class="meta">
     {new Date(article.date).toLocaleDateString()}
-    {article.author ? `• by ${article.author}` : ""}
+    {article.author ? `• ${translate($languageStore, "comments.by")} ${article.author}` : ""}
   </p>
   {#if article.content}
     <div class="content" aria-label="Article body">{@html article.content}</div>
   {/if}
 
-  <section class="comments" aria-label="Comments section">
-    <h2>Comments</h2>
-    <p class="helper">Max 10 comments/hour per IP. Email is optional.</p>
+  <section class="comments" aria-label={translate($languageStore, "comments.section")}>
+    <h2>{translate($languageStore, "comments.title")}</h2>
+    <p class="helper">{translate($languageStore, "comments.helper")}</p>
 
     <form
       on:submit|preventDefault={submitComment}
       class="comment-form"
-      aria-label="Leave a comment"
+      aria-label={translate($languageStore, "comments.leaveComment")}
     >
       <label>
-        Name
-        <input bind:value={authorName} maxlength="120" placeholder="Anonymous" />
+        {translate($languageStore, "comments.name")}
+        <input bind:value={authorName} maxlength="120" placeholder={translate($languageStore, "comments.anonymous")} />
       </label>
 
       <label>
-        Email (optional)
+        {translate($languageStore, "comments.email")}
         <input bind:value={email} type="email" maxlength="255" placeholder="you@example.com" />
       </label>
 
       <label>
-        Comment
+        {translate($languageStore, "comments.body")}
         <textarea bind:value={body} maxlength="5000" required rows="6"></textarea>
       </label>
 
@@ -103,12 +106,12 @@
       {/if}
 
       <button type="submit" disabled={isSubmitting || !body.trim()}>
-        {isSubmitting ? 'Posting…' : 'Post comment'}
+        {isSubmitting ? translate($languageStore, "comments.posting") : translate($languageStore, "comments.post")}
       </button>
     </form>
 
     {#if comments.length === 0}
-      <p>No comments yet.</p>
+      <p>{translate($languageStore, "comments.empty")}</p>
     {:else}
       <ul class="comment-list">
         {#each comments as comment}
