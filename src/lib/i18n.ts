@@ -8,6 +8,9 @@ const LANGUAGE_ALIASES: Record<string, string> = {
 /** Languages this site currently surfaces articles for. */
 export const SUPPORTED_LANGUAGES = ["pt", "en"];
 
+/** Cookie used to persist the user's language across SSR requests (shared by / and /dev). */
+export const LANGUAGE_COOKIE_NAME = "preferred-language";
+
 export type Language = "en" | "pt";
 
 const stripLocaleSuffix = (value: string) => value.split(/[-_]/)[0];

@@ -1,0 +1,27 @@
+import type { LayoutServerLoad } from './$types';
+import { normalizeLanguage, LANGUAGE_COOKIE_NAME } from '$lib/i18n';
+
+const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
+
+const detectFromAcceptLanguage = (header: string | null): string | undefined => {
+	if (!header) return undefined;
+	const first = header.split(',')[0]?.split(';')[0]?.trim();
+	return normalizeLanguage(first);
+};
+
+export const load: LayoutServerLoad = ({ request, cookies }) => {
+	const lang =
+		normalizeLanguage(cookies.get(LANGUAGE_COOKIE_NAME)) ??
+		detectFromAcceptLanguage(request.headers.get('accept-language')) ??
+		'en';
+
+	if (!cookies.get(LANGUAGE_COOKIE_NAME)) {
+		cookies.set(LANGUAGE_COOKIE_NAME, lang, {
+			path: '/',
+			maxAge: COOKIE_MAX_AGE,
+			sameSite: 'lax'
+		});
+	}
+
+	return { lang };
+};

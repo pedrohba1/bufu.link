@@ -5,7 +5,17 @@
   import { languageStore } from "$lib/stores/language";
   import { theme, toggleTheme } from "$lib/stores/theme";
   import { page } from "$app/stores";
+  import { browser } from "$app/environment";
   import { translate, type MessageKey } from "$lib/i18n";
+
+  export let data: { lang?: string };
+
+  // Seed the store with the server-detected language so the SSR render (and its
+  // hydration) already match the visitor's language — no flash. On the client the
+  // store initializes itself from localStorage/cookie, so we only set it here.
+  if (!browser && data?.lang) {
+    languageStore.setLanguage(data.lang);
+  }
 
   const NAV_LINKS: { href: string; key: MessageKey }[] = [
     { href: "/notebook", key: "nav.notebook" },
