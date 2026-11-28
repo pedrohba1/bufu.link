@@ -1,6 +1,6 @@
 ---
 title: Stripping identity from work, from what we "do"
-slug: stripping-ideintity-from-work
+slug: stripping-identity-from-work
 date: 2026-03-20
 tags:
   - thoughts
