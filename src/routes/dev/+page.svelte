@@ -19,6 +19,8 @@
       year: "numeric",
     });
   };
+
+  const tagHref = (tag: string) => `/dev/tags/${encodeURIComponent(tag)}`;
 </script>
 
 <section class="about" aria-label="About">
@@ -49,7 +51,9 @@
           {#if article.tags?.length}
             <ul class="post-tags">
               {#each article.tags as tag}
-                <li class="post-tag">{tag}</li>
+                <li class="post-tag">
+                  <a href={tagHref(tag)}>{tag}</a>
+                </li>
               {/each}
             </ul>
           {/if}
@@ -164,6 +168,15 @@
     line-height: 1;
     padding: 0.25rem 0.5rem;
     border-radius: 0.25rem;
+  }
+
+  .post-tag a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-tag a:hover {
+    color: var(--fg);
   }
 
   .post-date {
