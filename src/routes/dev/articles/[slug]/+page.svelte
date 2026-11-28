@@ -1,16 +1,36 @@
 <script lang="ts">
+  import { languageStore } from "$lib/stores/language";
+  import { translate } from "$lib/i18n";
+
   type Article = {
     slug: string;
     title: string;
     date: string;
     author?: string;
     excerpt?: string;
+    tags?: string[];
     content?: string;
   };
 
-  let { data }: { data: { article: Article } } = $props();
+  type Comment = {
+    id: number;
+    article_slug: string;
+    author_name: string;
+    email: string | null;
+    body: string;
+    created_at: string;
+  };
+
+  let { data }: { data: { article: Article; comments: Comment[] } } = $props();
 
   const article = $derived(data.article);
+
+  let comments = $state<Comment[]>(data.comments ?? []);
+  let authorName = $state("");
+  let email = $state("");
+  let body = $state("");
+  let isSubmitting = $state(false);
+  let submitError = $state("");
 
   const formatDate = (date: string) => {
     const [year, month, day] = date.slice(0, 10).split("-").map(Number);
@@ -20,6 +40,44 @@
       year: "numeric",
     });
   };
+
+  const tagHref = (tag: string) => `/dev/tags/${encodeURIComponent(tag)}`;
+
+  const submitComment = async (event: SubmitEvent) => {
+    event.preventDefault();
+    submitError = "";
+    isSubmitting = true;
+
+    try {
+      const response = await fetch(`/api/articles/${article.slug}/comments`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ authorName, email, body }),
+      });
+
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(
+          payload?.message ||
+            translate($languageStore, "comments.failedSubmit", { status: response.status })
+        );
+      }
+
+      const refreshed = await fetch(`/api/articles/${article.slug}/comments`);
+      if (!refreshed.ok) {
+        throw new Error(translate($languageStore, "comments.failedRefresh"));
+      }
+
+      const payload = await refreshed.json();
+      comments = payload.comments ?? [];
+      body = "";
+    } catch (err) {
+      submitError =
+        err instanceof Error ? err.message : translate($languageStore, "comments.unknownError");
+    } finally {
+      isSubmitting = false;
+    }
+  };
 </script>
 
 <article class="post">
@@ -28,9 +86,64 @@
     <time datetime={article.date}>{formatDate(article.date)}</time>
     {#if article.author} · {article.author}{/if}
   </div>
+  {#if article.tags?.length}
+    <ul class="post-tags">
+      {#each article.tags as tag}
+        <li class="post-tag">
+          <a href={tagHref(tag)}>{tag}</a>
+        </li>
+      {/each}
+    </ul>
+  {/if}
   {#if article.content}
     <div class="prose">{@html article.content}</div>
   {/if}
+
+  <section class="comments" aria-label={translate($languageStore, "comments.section")}>
+    <h2>{translate($languageStore, "comments.title")}</h2>
+    <p class="helper">{translate($languageStore, "comments.helper")}</p>
+
+    <form onsubmit={submitComment} class="comment-form" aria-label={translate($languageStore, "comments.leaveComment")}>
+      <label>
+        {translate($languageStore, "comments.name")}
+        <input bind:value={authorName} maxlength="120" placeholder={translate($languageStore, "comments.anonymous")} />
+      </label>
+
+      <label>
+        {translate($languageStore, "comments.email")}
+        <input bind:value={email} type="email" maxlength="255" placeholder="you@example.com" />
+      </label>
+
+      <label>
+        {translate($languageStore, "comments.body")}
+        <textarea bind:value={body} maxlength="5000" required rows="6"></textarea>
+      </label>
+
+      {#if submitError}
+        <p class="error">{submitError}</p>
+      {/if}
+
+      <button type="submit" disabled={isSubmitting || !body.trim()}>
+        {isSubmitting ? translate($languageStore, "comments.posting") : translate($languageStore, "comments.post")}
+      </button>
+    </form>
+
+    {#if comments.length === 0}
+      <p class="empty">{translate($languageStore, "comments.empty")}</p>
+    {:else}
+      <ul class="comment-list">
+        {#each comments as comment}
+          <li>
+            <p class="comment-meta">
+              <strong>{comment.author_name}</strong>
+              <span>{new Date(comment.created_at).toLocaleString()}</span>
+            </p>
+            <p class="comment-body">{comment.body}</p>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </section>
 </article>
 
 <style>
@@ -48,8 +161,35 @@
 
   .meta {
     color: var(--fg-muted);
-    margin-bottom: 2.5rem;
+    margin-bottom: 1rem;
     font-size: 0.8125rem;
+  }
+
+  .post-tags {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .post-tag {
+    background: var(--dev-border);
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+
+  .post-tag a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .post-tag a:hover {
+    color: var(--fg);
   }
 
   .prose :global(p) {
@@ -156,5 +296,122 @@
     background: none;
     border-radius: 0;
     padding: 0;
+  }
+
+  .comments {
+    margin-top: 3rem;
+    border-top: 1px solid var(--dev-border);
+    padding-top: 2rem;
+  }
+
+  .comments h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .helper {
+    color: var(--fg-muted);
+    font-size: 0.8125rem;
+    margin: 0 0 1rem;
+  }
+
+  .comment-form {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .comment-form label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .comment-form input,
+  .comment-form textarea {
+    width: 100%;
+    border: 1px solid var(--dev-border);
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+    font-size: 0.875rem;
+    background: var(--dev-bg);
+    color: var(--fg);
+    box-sizing: border-box;
+  }
+
+  .comment-form input:focus,
+  .comment-form textarea:focus {
+    outline: none;
+    border-color: var(--fg-muted);
+  }
+
+  .comment-form button {
+    width: fit-content;
+    border: 1px solid var(--dev-border);
+    background: var(--dev-border);
+    color: var(--fg);
+    border-radius: 0.4rem;
+    padding: 0.55rem 0.9rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .comment-form button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .error {
+    color: #f85149;
+    margin: 0;
+    font-size: 0.8125rem;
+  }
+
+  .empty {
+    color: var(--fg-muted);
+    font-size: 0.8125rem;
+  }
+
+  .comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .comment-list li {
+    border: 1px solid var(--dev-border);
+    border-radius: 0.5rem;
+    padding: 0.85rem;
+  }
+
+  .comment-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .comment-meta strong {
+    font-weight: 600;
+  }
+
+  .comment-meta span {
+    color: var(--fg-muted);
+    font-size: 0.75rem;
+  }
+
+  .comment-body {
+    white-space: pre-wrap;
+    margin: 0;
+    font-size: 0.875rem;
   }
 </style>
