@@ -1,5 +1,5 @@
 ---
-title: Aparentemente a Anthropic está tentando resolver P vs NP agora (ou uma pequena parte disso, para começar)
+title: Aparentemente a Anthropic está tentando resolver P vs NP agora (mais ou menos)
 slug: anthropic-solving-p-np
 date: 2026-11-27
 tags:
@@ -10,15 +10,16 @@ language: pt
 excerpt: A Anthropic formalizou o Último Teorema de Fermat em Lean, deu uma investida na hipótese de Riemann e, aparentemente, provou VP != VNP agora
 ---
 
-Recentemente, a Anthropic vem estampando as manchetes dentro da comunidade de matemática. Eles [formalizaram o Último Teorema de Fermat em Lean recentemente](https://www.anthropic.com/research/formalizing-fermats-last-theorem?referrer_id=58b9a18a-3cfc-49bd-a7dd-e61b09080b39), o que é bem legal. Mas isso já tinha sido provado em 1995 por outro matemático; tudo o que o Claude fez foi descrever a prova em uma linguagem, chamada Lean, que foi construída justamente para isso.
+Recentemente, a Anthropic vem causando desespero/felicidade dentro da comunidade de matemática. Eles [formalizaram o Último Teorema de Fermat em Lean recentemente](https://www.anthropic.com/research/formalizing-fermats-last-theorem?referrer_id=58b9a18a-3cfc-49bd-a7dd-e61b09080b39), o que é bem legal. Mas isso já tinha sido provado em 1995 por outro matemático. Tudo o que o Claude fez foi descrever a prova em uma linguagem, chamada Lean, que foi construída justamente para isso.
 
-No dia 10 de agosto, eles tentaram o desafio de resolver a hipótese de Riemann. Você sabe o que é a hipótese de Riemann? Eu acabei de ler o que é. Ela diz: "todo zero não trivial da função zeta de Riemann está sobre a reta vertical com parte real $1/2$. Um zero é uma entrada que faz a função dar zero." Eu não sei nem por onde começar, então vamos entender isso em [outro artigo](/articles/riemann-hypothesis) aqui nos meus escritos.
+No dia 10 de agosto, eles tentaram o desafio de resolver a hipótese de Riemann. Você sabe o que é a hipótese de Riemann? Eu acabei de ler o que é. Ela diz: "todo zero não trivial da função zeta de Riemann está sobre a reta vertical com parte real $1/2$. Um zero é uma entrada que faz a função dar zero." Eu não sei nem por onde começar, então vamos entender isso em [outro artigo](/articles/riemann-hypothesis) aqui nos meu blog.
 
-Agora, parece que a Anthropic está tentando resolver P = NP. Na verdade, não exatamente, eu fiz clickbait no título deste post. Eles estão tentando [provar VP vs VNP, e acabaram de submeter uma prova verificada por máquina alegando VP != VNP](https://github.com/anthropics/formal-math/blob/main/vp-vnp/README.md), o que é bem diferente. Mas muita gente está confundindo isso com a mesma coisa que resolver P vs NP. A pergunta VP vs VNP é "um polinômio construído somando sobre uma quantidade exponencial de escolhas sempre tem uma receita aritmética curta?" e a pergunta P vs NP é "se você consegue checar uma solução em tempo polinomial, você também consegue checar se a solução existe em tempo polinomial?"
+Agora, parece que a Anthropic está tentando resolver P vs NP. Na verdade, não exatamente, eu fiz clickbait no título deste post. Eles estão tentando [provar VP vs VNP, e acabaram de submeter uma prova verificada por máquina alegando VP != VNP](https://github.com/anthropics/formal-math/blob/main/vp-vnp/README.md), o que é bem diferente. Mas muita gente está confundindo isso com a mesma coisa que resolver P vs NP. A pergunta VP vs VNP é "um polinômio construído somando sobre uma quantidade exponencial de escolhas sempre tem uma receita aritmética curta?" e a pergunta P vs NP é "se você consegue checar uma solução em tempo polinomial, você também consegue checar se a solução existe em tempo polinomial?"
 
 ### O que é VP vs VNP, mais especificamente?
 
-Vamos por um exemplo concreto. Calcular o permanente de uma matriz é um problema VNP. VNP-completo, na verdade. Ou seja, calcular o permanente é tão difícil quanto qualquer outro problema da classe VNP. De novo: se você calcular o permanente com um atalho de tamanho polinomial, de qualquer tabela n x n, você teria um atalho para todos os problemas em VNP.
+Vamos usar um exemplo concreto. Calcular o permanente de uma matriz é um problema VNP. VNP-completo, na verdade. Ou seja, calcular o permanente é tão difícil quanto qualquer outro problema da classe VNP. De novo: se você calcular o permanente com um atalho de tamanho polinomial, de qualquer tabela n x n, você teria um atalho para todos os problemas em VNP.
+
 
 Que informação o permanente de uma matriz dá? Vamos entender neste exemplo abaixo:
 
