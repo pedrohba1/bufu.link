@@ -9,7 +9,8 @@ const detectFromAcceptLanguage = (header: string | null): string | undefined => 
 	return normalizeLanguage(first);
 };
 
-export const load: LayoutServerLoad = ({ request, cookies }) => {
+export const load: LayoutServerLoad = ({ request, cookies, depends }) => {
+	depends('app:lang');
 	const lang =
 		normalizeLanguage(cookies.get(LANGUAGE_COOKIE_NAME)) ??
 		detectFromAcceptLanguage(request.headers.get('accept-language')) ??

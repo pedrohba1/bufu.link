@@ -6,6 +6,7 @@
   import { theme, toggleTheme } from "$lib/stores/theme";
   import { page } from "$app/stores";
   import { browser } from "$app/environment";
+  import { invalidate } from "$app/navigation";
   import { translate, type MessageKey } from "$lib/i18n";
 
   export let data: { lang?: string };
@@ -51,6 +52,7 @@
   const selectLanguage = (code: string) => {
     languageStore.setLanguage(code);
     isMenuOpen = false;
+    invalidate("app:lang");
   };
 
   const closeMenu = (event: FocusEvent) => {

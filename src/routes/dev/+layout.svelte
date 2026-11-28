@@ -2,6 +2,7 @@
   import { theme, toggleTheme } from "$lib/stores/theme";
   import { languageStore } from "$lib/stores/language";
   import { translate } from "$lib/i18n";
+  import { invalidate } from "$app/navigation";
 
   const { children } = $props();
 
@@ -21,6 +22,7 @@
   const selectLanguage = (code: string) => {
     languageStore.setLanguage(code);
     isLangOpen = false;
+    invalidate("app:lang");
   };
 
   const closeLang = (event: FocusEvent) => {
