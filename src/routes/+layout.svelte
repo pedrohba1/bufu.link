@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import "katex/dist/katex.min.css";
   import ArticleFooter from "$lib/ArticleFooter.svelte";
   import { languageStore } from "$lib/stores/language";
   import { theme, toggleTheme } from "$lib/stores/theme";
