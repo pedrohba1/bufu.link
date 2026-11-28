@@ -3,9 +3,10 @@ import { getArticles } from '$lib/server/articles';
 
 const PAGE_SIZE = 10;
 
-export const load: PageServerLoad = async ({ params, url }) => {
+export const load: PageServerLoad = async ({ params, url, parent }) => {
 	const tag = params.tag ?? '';
-	const all = getArticles(undefined, undefined, tag).filter(
+	const { lang } = await parent();
+	const all = getArticles(undefined, lang, tag).filter(
 		({ tags }) => !tags?.includes('thoughts')
 	);
 

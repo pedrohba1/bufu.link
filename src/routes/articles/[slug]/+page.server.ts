@@ -3,10 +3,11 @@ import { error } from '@sveltejs/kit';
 import { getArticle } from '$lib/server/articles';
 import { listCommentsByArticle, type CommentRecord } from '$lib/server/comments';
 
-export const load: PageServerLoad = async ({ params, platform }) => {
+export const load: PageServerLoad = async ({ params, platform, parent }) => {
 	const slug = params.slug;
 	if (!slug) throw error(400, 'Missing slug');
-	const article = await getArticle(slug);
+	const { lang } = await parent();
+	const article = await getArticle(slug, lang);
 	if (!article) throw error(404, 'Article not found');
 
 	let comments: CommentRecord[] = [];

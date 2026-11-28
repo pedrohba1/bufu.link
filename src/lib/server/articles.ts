@@ -87,10 +87,18 @@ export const getArticles = (limit?: number, language?: string, tag?: string): Ar
 };
 
 export const getArticle = async (
-	slug: string
+	slug: string,
+	language?: string
 ): Promise<(ArticleSummary & { html: string; markdownBody: string }) | null> => {
-	const record = articleRecords.find((entry) => entry.slug === slug);
-	if (!record) return null;
+	const candidates = articleRecords.filter((entry) => entry.slug === slug);
+	if (candidates.length === 0) return null;
+
+	const normalized = normalizeLanguage(language);
+	const record =
+		candidates.find((entry) => entry.language === normalized) ??
+		candidates.find((entry) => entry.language === 'en') ??
+		candidates[0];
+
 	const rendered = await render(record.module.default, {});
 	return {
 		slug: record.slug,

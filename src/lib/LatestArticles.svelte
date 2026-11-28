@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { browser } from "$app/environment";
   import { languageStore } from "$lib/stores/language";
   import { translate } from "$lib/i18n";
 
@@ -24,9 +24,11 @@
   const fetchArticles = async () => {
     loading = true;
     try {
-      // Fetch all articles (no language filter) so the main page lists
-      // everything, including both MMORPG and #thoughts articles.
-      const res = await fetch(`/api/articles`);
+      // Fetch only the articles in the visitor's language so the home page
+      // lists a single version of each article.
+      const res = await fetch(
+        `/api/articles?language=${encodeURIComponent($languageStore)}`
+      );
       if (res.ok) {
         articles = await res.json();
       }
@@ -37,9 +39,8 @@
     }
   };
 
-  onMount(() => {
-    fetchArticles();
-  });
+  // Fetch on mount and re-fetch whenever the language changes (browser-only).
+  $: $languageStore, browser && fetchArticles();
 </script>
 
 <div
