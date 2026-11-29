@@ -164,4 +164,4 @@ Decidir se é API gateway ou load balancer, ou proxy.
 
 Vertical e horizontal scaling, cache, CDN.
 
-![Diagrama de arquitetura do news feed do Facebook](/facebook-news-feed-design.svg)
+<div data-excalidraw-src="/facebook-news-feed-design.excalidraw"></div>
