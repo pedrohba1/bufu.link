@@ -10,13 +10,17 @@
 
 import '@excalidraw/excalidraw/index.css';
 
+export type ExcalidrawTheme = 'light' | 'dark';
+
 export type ExcalidrawHandle = {
   unmount: () => void;
+  setTheme: (theme: ExcalidrawTheme) => void;
 };
 
 export async function mountExcalidraw(
   container: HTMLElement,
-  src: string
+  src: string,
+  initialTheme: ExcalidrawTheme = 'dark'
 ): Promise<ExcalidrawHandle> {
   const scene = await (await fetch(src)).json();
 
@@ -27,11 +31,25 @@ export async function mountExcalidraw(
   ]);
 
   const root = ReactDOM.createRoot(container);
-  root.render(
-    React.createElement(Excalidraw, {
-      initialData: scene
-    })
-  );
+  let currentTheme: ExcalidrawTheme = initialTheme;
 
-  return { unmount: () => root.unmount() };
+  const render = (theme: ExcalidrawTheme) => {
+    root.render(
+      React.createElement(Excalidraw, {
+        initialData: scene,
+        theme
+      })
+    );
+  };
+
+  render(currentTheme);
+
+  return {
+    unmount: () => root.unmount(),
+    setTheme: (theme: ExcalidrawTheme) => {
+      if (theme === currentTheme) return;
+      currentTheme = theme;
+      render(theme);
+    }
+  };
 }

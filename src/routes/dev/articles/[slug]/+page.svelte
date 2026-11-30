@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { languageStore } from "$lib/stores/language";
+  import { theme } from "$lib/stores/theme";
   import { translate } from "$lib/i18n";
+  import { initExcalidraw } from "$lib/excalidraw/init";
 
   type Article = {
     slug: string;
@@ -42,6 +45,8 @@
   };
 
   const tagHref = (tag: string) => `/dev/tags/${encodeURIComponent(tag)}`;
+
+  onMount(() => initExcalidraw(document, theme));
 
   const submitComment = async (event: SubmitEvent) => {
     event.preventDefault();
@@ -237,6 +242,21 @@
     height: auto;
     margin: 1.5rem 0;
     display: block;
+  }
+
+  .prose :global([data-excalidraw-src]) {
+    width: min(1200px, calc(100vw - 2rem));
+    min-width: 320px;
+    max-width: calc(100vw - 2rem);
+    height: 520px;
+    min-height: 320px;
+    margin: 1.5rem 0 1.5rem 50%;
+    transform: translateX(-50%);
+    resize: both;
+    overflow: hidden;
+    border: 1px solid var(--dev-border);
+    border-radius: 0.5rem;
+    background: #fff;
   }
 
   .prose :global(blockquote) {

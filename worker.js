@@ -8,7 +8,7 @@ const canBeClientAssetRequest = (pathname) =>
 	pathname.startsWith('/_app/') ||
 	pathname === '/favicon.ico' ||
 	pathname === '/robots.txt' ||
-	/\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|css|js|map|woff2?)$/i.test(pathname);
+	/\.(?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|json|css|js|map|woff2?|excalidraw)$/i.test(pathname);
 
 const getAssetPathForRequest = (pathname) => {
 	if (pathname === '/') return '/index.html';

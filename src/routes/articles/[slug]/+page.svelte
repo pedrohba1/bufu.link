@@ -5,7 +5,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { languageStore } from "$lib/stores/language";
+  import { theme } from "$lib/stores/theme";
   import { translate } from "$lib/i18n";
+  import { initExcalidraw } from "$lib/excalidraw/init";
 
   type Article = {
     slug: string;
@@ -70,15 +72,7 @@
 
   // Mount any embedded Excalidraw diagrams. The heavy editor bundle is loaded
   // lazily and only when the article actually contains a diagram.
-  onMount(async () => {
-    const nodes = document.querySelectorAll<HTMLElement>('[data-excalidraw-src]');
-    if (nodes.length === 0) return;
-    const { mountExcalidraw } = await import('$lib/excalidraw/mount');
-    nodes.forEach((node) => {
-      const src = node.getAttribute('data-excalidraw-src');
-      if (src) mountExcalidraw(node, src);
-    });
-  });
+  onMount(() => initExcalidraw(document, theme));
 </script>
 
 <article>
@@ -198,11 +192,17 @@
     margin: 2rem 0 1rem;
   }
   .content :global([data-excalidraw-src]) {
-    height: 460px;
-    margin: 1.5rem 0;
+    width: min(1200px, calc(100vw - 2rem));
+    min-width: 320px;
+    max-width: calc(100vw - 2rem);
+    height: 520px;
+    min-height: 320px;
+    margin: 1.5rem 0 1.5rem 50%;
+    transform: translateX(-50%);
+    resize: both;
+    overflow: hidden;
     border: 1px solid var(--border, #e5e7eb);
     border-radius: 0.5rem;
-    overflow: hidden;
     background: #fff;
   }
 
