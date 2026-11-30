@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ params, platform, cookies }) => {
 			excerpt: article.excerpt,
 			author: article.author,
 			tags: article.tags,
+			image: article.image,
 			content: article.html
 		},
 		comments

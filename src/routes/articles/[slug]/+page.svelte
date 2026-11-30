@@ -16,6 +16,7 @@
     author?: string;
     excerpt?: string;
     tags?: string[];
+    image?: string;
     content?: string;
   };
 
@@ -32,6 +33,11 @@
 
   const article = data.article;
   let comments: Comment[] = data.comments ?? [];
+
+  // Resolve a root-relative frontmatter image to an absolute URL for social
+  // crawlers (which ignore relative paths), leaving absolute URLs untouched.
+  const socialImage = (src?: string): string | undefined =>
+    src ? (src.startsWith('/') ? `https://bufu.link${src}` : src) : undefined;
 
   let authorName = '';
   let email = '';
@@ -74,6 +80,22 @@
   // lazily and only when the article actually contains a diagram.
   onMount(() => initExcalidraw(document, theme));
 </script>
+
+<svelte:head>
+  <title>{article.title} · The Pond</title>
+  <meta property="og:title" content={article.title} />
+  <meta property="og:description" content={article.excerpt ?? ""} />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content={`https://bufu.link/articles/${article.slug}`} />
+  <meta property="og:site_name" content="The Pond" />
+  <meta property="og:image" content={socialImage(article.image) ?? "https://bufu.link/og-image.png"} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={article.title} />
+  {#if article.excerpt}
+    <meta name="twitter:description" content={article.excerpt} />
+  {/if}
+  <meta name="twitter:image" content={socialImage(article.image) ?? "https://bufu.link/og-image.png"} />
+</svelte:head>
 
 <article>
   <h1>{article.title}</h1>

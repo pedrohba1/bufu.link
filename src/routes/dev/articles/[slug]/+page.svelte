@@ -12,6 +12,7 @@
     author?: string;
     excerpt?: string;
     tags?: string[];
+    image?: string;
     content?: string;
   };
 
@@ -84,6 +85,10 @@
     }
   };
 </script>
+
+<svelte:head>
+  <title>{article.title} · The Pond</title>
+</svelte:head>
 
 <article class="post">
   <h1>{article.title}</h1>

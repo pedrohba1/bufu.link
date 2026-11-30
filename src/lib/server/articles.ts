@@ -10,6 +10,7 @@ export type ArticleFrontmatter = {
 	language?: string;
 	slug?: string;
 	tags?: string[];
+	image?: string;
 };
 
 export type ArticleSummary = ArticleFrontmatter & {
@@ -59,6 +60,7 @@ const coerceRecord = (filepath: string, mod: MarkdownModule): ArticleRecord => {
 		author: metadata.author,
 		language,
 		tags: metadata.tags ?? [],
+		image: metadata.image,
 		module: mod,
 		markdownBody: stripFrontmatter(raw)
 	};
@@ -108,6 +110,7 @@ export const getArticle = async (
 		author: record.author,
 		language: record.language,
 		tags: record.tags,
+		image: record.image,
 		html: rendered.html,
 		markdownBody: record.markdownBody
 	};
