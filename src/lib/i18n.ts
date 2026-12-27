@@ -172,7 +172,7 @@ const pt: Record<MessageKey, string> = {
   "latest.loading": "Carregando os últimos artigos…",
   "latest.empty": "Ainda não há artigos. Volte em breve.",
 
-  "footer.frog": "O sapo não lava os próprios pés",
+  "footer.frog": "o sapu num lava o pé",
   "footer.an": "Um",
 
   "notebook.title": "Caderno",
